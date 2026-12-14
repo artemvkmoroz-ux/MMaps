@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0e14" />
 
-<!-- ============ PWA ============ -->
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" type="image/jpeg" href="/8dd70ef9f7dd11f181efca93816e8a23_1.jpeg" />
 <link rel="apple-touch-icon" href="/8dd70ef9f7dd11f181efca93816e8a23_1.jpeg" />
@@ -17,651 +16,335 @@
 <title>MMaps — Навигатор</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-0: #0a0e14;
-    --bg-1: #11161f;
-    --bg-2: #1a212c;
-    --glass: rgba(26, 33, 44, .72);
-    --glass-hi: rgba(38, 48, 62, .85);
-    --line: rgba(120, 140, 170, .16);
-    --line-hi: rgba(140, 165, 200, .32);
-    --text: #eef3fa;
-    --text-dim: #8a99b3;
-    --text-mute: #5d6b82;
-    --accent-1: #6ea8ff;
-    --accent-2: #9b7bff;
-    --accent-3: #38e2c8;
-    --ok: #4ade80;
-    --danger: #ff6b7a;
-
+    --bg-0: #0a0e14; --bg-1: #11161f; --bg-2: #1a212c;
+    --glass: rgba(26,33,44,.72); --glass-hi: rgba(38,48,62,.85);
+    --line: rgba(120,140,170,.16); --line-hi: rgba(140,165,200,.32);
+    --text: #eef3fa; --text-dim: #8a99b3; --text-mute: #5d6b82;
+    --accent-1: #6ea8ff; --accent-2: #9b7bff; --accent-3: #38e2c8;
+    --ok: #4ade80; --danger: #ff6b7a;
     --grad-accent: linear-gradient(135deg, #6ea8ff 0%, #9b7bff 100%);
     --grad-glass: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 100%);
-    --radius-md: 14px;
     --shadow-lg: 0 24px 70px rgba(0,0,0,.6);
     --shadow-md: 0 10px 30px rgba(0,0,0,.45);
-
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-top: env(safe-area-inset-top, 0px);
     --nav-h: 68px;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overscroll-behavior: none; }
   body {
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg-0); color: var(--text);
-    overflow: hidden; -webkit-font-smoothing: antialiased;
-    user-select: none;
+    background: var(--bg-0); color: var(--text); overflow: hidden;
+    -webkit-font-smoothing: antialiased; user-select: none;
   }
 
-  /* ============ SPLASH ============ */
+  /* SPLASH */
   #splash {
     position: fixed; inset: 0; z-index: 9999;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 20px;
-    background: radial-gradient(ellipse at top left, #1a2740 0%, transparent 55%),
-                radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%),
-                #0a0e14;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; background: radial-gradient(ellipse at top left, #1a2740 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%), #0a0e14;
     transition: opacity .35s ease, visibility .35s ease;
   }
   #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .splash-logo { display: flex; align-items: center; gap: 12px; animation: splashPulse 1.6s ease-in-out infinite; }
   .splash-logo .logo-mark {
-    width: 56px; height: 56px; border-radius: 16px;
-    background: var(--grad-accent);
-    display: grid; place-items: center;
-    color: #0a0e14; font-weight: 800; font-size: 26px;
+    width: 56px; height: 56px; border-radius: 16px; background: var(--grad-accent);
+    display: grid; place-items: center; color: #0a0e14; font-weight: 800; font-size: 26px;
     box-shadow: 0 10px 34px rgba(110,168,255,.55);
   }
   .splash-logo .logo-text { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
   .splash-logo .logo-text span {
-    background: var(--grad-accent);
-    -webkit-background-clip: text; background-clip: text;
+    background: var(--grad-accent); -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-  @keyframes splashPulse {
-    0%, 100% { transform: scale(1); opacity: .85; }
-    50% { transform: scale(1.04); opacity: 1; }
-  }
-  .spinner {
-    width: 28px; height: 28px;
-    border: 3px solid rgba(110,168,255,.2);
-    border-top-color: var(--accent-1);
-    border-radius: 50%;
-    animation: spin .9s linear infinite;
-  }
+  @keyframes splashPulse { 0%,100%{transform:scale(1);opacity:.85} 50%{transform:scale(1.04);opacity:1} }
+  .spinner { width: 28px; height: 28px; border: 3px solid rgba(110,168,255,.2); border-top-color: var(--accent-1); border-radius: 50%; animation: spin .9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .splash-hint { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
 
-  /* ============ TOAST ============ */
+  /* TOAST */
   #toast {
-    position: fixed; top: calc(20px + var(--safe-top));
-    left: 50%; transform: translateX(-50%) translateY(-100px);
-    z-index: 3000; padding: 12px 20px;
-    background: var(--glass-hi);
-    border: 1px solid var(--line-hi);
-    border-radius: 12px; color: var(--text);
-    font-size: 13px; font-weight: 500;
-    box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    position: fixed; top: calc(20px + var(--safe-top)); left: 50%;
+    transform: translateX(-50%) translateY(-100px); z-index: 3000;
+    padding: 12px 20px; background: var(--glass-hi); border: 1px solid var(--line-hi);
+    border-radius: 12px; color: var(--text); font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     opacity: 0; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
     pointer-events: none; max-width: 90vw; text-align: center;
   }
   #toast.visible { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-  /* ============ AUTH ============ */
+  /* AUTH */
   #authScreen {
     height: 100vh; display: none; align-items: center; justify-content: center;
     position: relative; overflow: hidden;
     background: radial-gradient(ellipse at top left, #1a2740 0%, transparent 55%),
-                radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%),
-                #0a0e14;
-    padding: 20px;
-    padding-top: calc(20px + var(--safe-top));
-    padding-bottom: calc(20px + var(--safe-bottom));
+      radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%), #0a0e14;
+    padding: 20px; padding-top: calc(20px + var(--safe-top)); padding-bottom: calc(20px + var(--safe-bottom));
   }
   #authScreen.visible { display: flex; }
   #authScreen::before, #authScreen::after {
-    content: ""; position: absolute; border-radius: 50%;
-    filter: blur(80px); opacity: .35; pointer-events: none;
+    content: ""; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .35; pointer-events: none;
   }
-  #authScreen::before {
-    width: 500px; height: 500px;
-    background: radial-gradient(circle, #6ea8ff, transparent 70%);
-    top: -180px; left: -120px; animation: floatA 14s ease-in-out infinite;
-  }
-  #authScreen::after {
-    width: 420px; height: 420px;
-    background: radial-gradient(circle, #9b7bff, transparent 70%);
-    bottom: -140px; right: -100px; animation: floatB 16s ease-in-out infinite;
-  }
-  @keyframes floatA {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(60px, 40px) scale(1.1); }
-  }
-  @keyframes floatB {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(-60px, -40px) scale(1.12); }
-  }
-
+  #authScreen::before { width: 500px; height: 500px; background: radial-gradient(circle, #6ea8ff, transparent 70%); top: -180px; left: -120px; animation: floatA 14s ease-in-out infinite; }
+  #authScreen::after { width: 420px; height: 420px; background: radial-gradient(circle, #9b7bff, transparent 70%); bottom: -140px; right: -100px; animation: floatB 16s ease-in-out infinite; }
+  @keyframes floatA { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,40px) scale(1.1)} }
+  @keyframes floatB { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,-40px) scale(1.12)} }
   .card {
-    position: relative; z-index: 1;
-    width: 100%; max-width: 400px;
+    position: relative; z-index: 1; width: 100%; max-width: 400px;
     background: linear-gradient(180deg, rgba(26,33,44,.92) 0%, rgba(17,22,31,.94) 100%);
-    border: 1px solid var(--line-hi); border-radius: 26px;
-    padding: 34px 30px 30px; box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line-hi); border-radius: 26px; padding: 34px 30px 30px;
+    box-shadow: var(--shadow-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     animation: rise .45s cubic-bezier(.2,.8,.2,1);
   }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(16px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
+  @keyframes rise { from{opacity:0;transform:translateY(16px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)} }
   .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 26px; }
   .logo-mark {
-    width: 46px; height: 46px; border-radius: 14px;
-    background: var(--grad-accent);
-    display: grid; place-items: center;
-    color: #0a0e14; font-weight: 800; font-size: 22px;
+    width: 46px; height: 46px; border-radius: 14px; background: var(--grad-accent);
+    display: grid; place-items: center; color: #0a0e14; font-weight: 800; font-size: 22px;
     box-shadow: 0 8px 26px rgba(110,168,255,.5), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
-  .logo-text span {
-    background: var(--grad-accent);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .tabs {
-    display: flex; gap: 4px; padding: 4px; margin-bottom: 22px;
-    background: rgba(10,14,20,.6); border-radius: 14px; border: 1px solid var(--line);
-  }
-  .tab {
-    flex: 1; padding: 12px; text-align: center; cursor: pointer;
-    font-size: 13px; font-weight: 600; color: var(--text-dim);
-    border-radius: 10px; transition: all .2s ease; user-select: none;
-  }
-  .tab.active {
-    background: var(--grad-accent); color: #0a0e14;
-    box-shadow: 0 4px 14px rgba(110,168,255,.35);
-  }
-
+  .logo-text span { background: var(--grad-accent); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 22px; background: rgba(10,14,20,.6); border-radius: 14px; border: 1px solid var(--line); }
+  .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim); border-radius: 10px; transition: all .2s ease; }
+  .tab.active { background: var(--grad-accent); color: #0a0e14; box-shadow: 0 4px 14px rgba(110,168,255,.35); }
   .field { position: relative; margin-bottom: 14px; }
   .field input {
-    width: 100%; padding: 16px;
-    background: rgba(10,14,20,.55); color: var(--text);
-    border: 1px solid var(--line); border-radius: 12px;
-    font-size: 16px; font-family: inherit; outline: none;
+    width: 100%; padding: 16px; background: rgba(10,14,20,.55); color: var(--text);
+    border: 1px solid var(--line); border-radius: 12px; font-size: 16px; font-family: inherit; outline: none;
     transition: border-color .18s, box-shadow .18s, background .18s;
   }
   .field input::placeholder { color: var(--text-mute); }
-  .field input:focus {
-    border-color: var(--accent-1);
-    box-shadow: 0 0 0 4px rgba(110,168,255,.14);
-    background: rgba(10,14,20,.78);
-  }
+  .field input:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14); background: rgba(10,14,20,.78); }
   .hint { font-size: 11px; color: var(--text-mute); margin: -8px 0 14px 4px; line-height: 1.4; }
-
   .btn-primary {
-    width: 100%; padding: 16px; border: none; cursor: pointer;
-    background: var(--grad-accent); color: #0a0e14;
-    font-weight: 700; font-size: 16px; font-family: inherit;
-    border-radius: 12px;
-    box-shadow: 0 8px 26px rgba(110,168,255,.4);
-    margin-top: 6px; transition: transform .08s, filter .15s;
+    width: 100%; padding: 16px; border: none; cursor: pointer; background: var(--grad-accent);
+    color: #0a0e14; font-weight: 700; font-size: 16px; font-family: inherit; border-radius: 12px;
+    box-shadow: 0 8px 26px rgba(110,168,255,.4); margin-top: 6px; transition: transform .08s, filter .15s;
   }
   .btn-primary:active { transform: translateY(1px); }
   .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+  .err { min-height: 20px; margin-bottom: 10px; color: #ff9ba8; font-size: 13px; text-align: center; line-height: 1.4; word-break: break-word; }
 
-  .err {
-    min-height: 20px; margin-bottom: 10px;
-    color: #ff9ba8; font-size: 13px; text-align: center;
-    line-height: 1.4; word-break: break-word;
-  }
-
-  /* ============ APP ============ */
+  /* APP */
   #app { display: none; height: 100vh; height: 100dvh; position: relative; }
   #map { position: absolute; inset: 0; filter: saturate(.85) brightness(.94) contrast(1.04); }
-
   #topbar {
-    position: absolute; top: calc(12px + var(--safe-top));
-    left: 12px; right: 12px; z-index: 1000;
-    display: flex; gap: 8px;
-    animation: slideDown .35s cubic-bezier(.2,.8,.2,1);
+    position: absolute; top: calc(12px + var(--safe-top)); left: 12px; right: 12px;
+    z-index: 1000; display: flex; gap: 8px; animation: slideDown .35s cubic-bezier(.2,.8,.2,1);
   }
-  @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes slideDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
   .search-wrap { flex: 1; position: relative; }
   #searchInput {
-    width: 100%; padding: 14px 96px 14px 16px;
-    background: var(--glass); color: var(--text);
-    border: 1px solid var(--line-hi); border-radius: 14px;
-    font-size: 15px; font-family: inherit; outline: none;
-    box-shadow: var(--shadow-md);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    width: 100%; padding: 14px 96px 14px 16px; background: var(--glass); color: var(--text);
+    border: 1px solid var(--line-hi); border-radius: 14px; font-size: 15px; font-family: inherit; outline: none;
+    box-shadow: var(--shadow-md); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     transition: border-color .18s, box-shadow .18s, background .18s;
   }
   #searchInput::placeholder { color: var(--text-mute); }
-  #searchInput:focus {
-    border-color: var(--accent-1);
-    box-shadow: 0 0 0 4px rgba(110,168,255,.14), var(--shadow-md);
-  }
-  #clearBtn, #searchBtn {
-    position: absolute; top: 50%; transform: translateY(-50%);
-    border: none; cursor: pointer; display: grid; place-items: center;
-  }
-  #clearBtn {
-    right: 54px; width: 32px; height: 32px; border-radius: 8px;
-    background: transparent; color: var(--text-mute); font-size: 16px;
-    display: none;
-  }
+  #searchInput:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14), var(--shadow-md); }
+  #clearBtn, #searchBtn { position: absolute; top: 50%; transform: translateY(-50%); border: none; cursor: pointer; display: grid; place-items: center; }
+  #clearBtn { right: 54px; width: 32px; height: 32px; border-radius: 8px; background: transparent; color: var(--text-mute); font-size: 16px; display: none; }
   #clearBtn.visible { display: grid; }
-  #searchBtn {
-    right: 6px; width: 42px; height: 42px; border-radius: 10px;
-    background: var(--grad-accent); color: #0a0e14; font-size: 16px;
-    box-shadow: 0 4px 14px rgba(110,168,255,.4);
-  }
+  #searchBtn { right: 6px; width: 42px; height: 42px; border-radius: 10px; background: var(--grad-accent); color: #0a0e14; font-size: 16px; box-shadow: 0 4px 14px rgba(110,168,255,.4); }
   #searchBtn:active { transform: translateY(-50%) scale(.95); }
-
   #menuBtn {
     width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line-hi);
-    background: var(--glass); color: var(--text); cursor: pointer;
-    font-size: 20px; display: grid; place-items: center;
-    box-shadow: var(--shadow-md);
+    background: var(--glass); color: var(--text); cursor: pointer; font-size: 20px;
+    display: grid; place-items: center; box-shadow: var(--shadow-md);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   }
-
   #results {
-    position: absolute; top: calc(74px + var(--safe-top));
-    left: 12px; right: 12px; z-index: 1000;
-    background: var(--glass-hi);
-    border: 1px solid var(--line-hi); border-radius: 14px;
-    max-height: 340px; overflow-y: auto;
-    box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    display: none; animation: rise .22s cubic-bezier(.2,.8,.2,1);
+    position: absolute; top: calc(74px + var(--safe-top)); left: 12px; right: 12px; z-index: 1000;
+    background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 14px;
+    max-height: 340px; overflow-y: auto; box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none;
+    animation: rise .22s cubic-bezier(.2,.8,.2,1);
   }
-  #results .item {
-    padding: 14px 18px; cursor: pointer; font-size: 14px;
-    border-bottom: 1px solid var(--line); line-height: 1.4;
-  }
+  #results .item { padding: 14px 18px; cursor: pointer; font-size: 14px; border-bottom: 1px solid var(--line); line-height: 1.4; }
   #results .item:last-child { border-bottom: none; }
   #results .item:active { background: rgba(110,168,255,.15); }
-
+  #results .item .sub { font-size: 11px; color: var(--text-mute); margin-top: 3px; }
   #centerBtn {
-    position: absolute; right: 14px;
-    bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
+    position: absolute; right: 14px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
     z-index: 999; width: 48px; height: 48px; border-radius: 50%;
-    background: var(--glass-hi); color: var(--accent-1);
-    border: 1px solid var(--line-hi); font-size: 20px;
-    display: none; place-items: center;
-    box-shadow: var(--shadow-md);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    cursor: pointer; transition: transform .08s;
+    background: var(--glass-hi); color: var(--accent-1); border: 1px solid var(--line-hi);
+    font-size: 20px; display: none; place-items: center; box-shadow: var(--shadow-md);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); cursor: pointer;
   }
   #centerBtn:active { transform: scale(.92); }
 
   #panel {
-    position: absolute;
-    background: linear-gradient(180deg, rgba(26,33,44,.96) 0%, rgba(17,22,31,.98) 100%);
-    border: 1px solid var(--line-hi); z-index: 2000;
-    overflow-y: auto;
+    position: absolute; background: linear-gradient(180deg, rgba(26,33,44,.96) 0%, rgba(17,22,31,.98) 100%);
+    border: 1px solid var(--line-hi); z-index: 2000; overflow-y: auto;
     backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    top: 0; right: -400px; width: 380px; height: 100%;
-    border-left: 1px solid var(--line-hi); padding: 24px 22px;
-    transition: right .32s cubic-bezier(.4,0,.2,1);
-    box-shadow: -12px 0 50px rgba(0,0,0,.7);
+    top: 0; right: -400px; width: 380px; height: 100%; border-left: 1px solid var(--line-hi);
+    padding: 24px 22px; transition: right .32s cubic-bezier(.4,0,.2,1); box-shadow: -12px 0 50px rgba(0,0,0,.7);
   }
   #panel.open { right: 0; }
   #panel::-webkit-scrollbar { width: 8px; }
   #panel::-webkit-scrollbar-thumb { background: rgba(110,168,255,.3); border-radius: 4px; }
-
-  .sheet-handle {
-    display: none; width: 44px; height: 5px; border-radius: 3px;
-    background: var(--line-hi); margin: 0 auto 16px;
-  }
+  .sheet-handle { display: none; width: 44px; height: 5px; border-radius: 3px; background: var(--line-hi); margin: 0 auto 16px; }
   .close {
-    position: absolute; top: 18px; right: 18px;
-    width: 36px; height: 36px; border-radius: 10px;
-    background: rgba(10,14,20,.6); border: 1px solid var(--line);
-    color: var(--text-dim); font-size: 20px; cursor: pointer;
-    display: grid; place-items: center;
+    position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(10,14,20,.6); border: 1px solid var(--line); color: var(--text-dim);
+    font-size: 20px; cursor: pointer; display: grid; place-items: center;
   }
-
   .section { margin-bottom: 26px; }
-  .section-title {
-    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
-    text-transform: uppercase; color: var(--text-mute);
-    margin-bottom: 12px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .section-title::before {
-    content: ""; width: 3px; height: 11px;
-    background: var(--grad-accent); border-radius: 2px;
-  }
+  .section-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-mute); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ""; width: 3px; height: 11px; background: var(--grad-accent); border-radius: 2px; }
 
-  /* ============ PROFILE + AVATAR ============ */
-  .profile {
-    display: flex; align-items: center; gap: 16px;
-    padding: 16px;
-    background: var(--grad-glass);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-  }
-  .avatar-wrap {
-    position: relative;
-    width: 84px; height: 84px;
-    flex-shrink: 0;
-  }
-  .avatar-wrap img {
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--bg-2);
-    box-shadow: 0 0 0 2px var(--accent-1), 0 8px 22px rgba(110,168,255,.4);
-    display: block;
-    transition: opacity .2s, filter .2s;
-  }
+  .profile { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--grad-glass); border: 1px solid var(--line); border-radius: 14px; }
+  .avatar-wrap { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+  .avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--bg-2); box-shadow: 0 0 0 2px var(--accent-1), 0 8px 22px rgba(110,168,255,.4); display: block; transition: opacity .2s, filter .2s; }
   .avatar-wrap.uploading img { opacity: .45; filter: blur(1px); }
-  .avatar-spinner {
-    position: absolute; inset: 0; display: none;
-    place-items: center; pointer-events: none;
-  }
+  .avatar-spinner { position: absolute; inset: 0; display: none; place-items: center; pointer-events: none; }
   .avatar-wrap.uploading .avatar-spinner { display: grid; }
-  .avatar-spinner .spinner {
-    width: 28px; height: 28px;
-    border: 3px solid rgba(255,255,255,.25);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-  }
-  .avatar-edit-badge {
-    position: absolute; right: -4px; bottom: -4px;
-    width: 30px; height: 30px; border-radius: 50%;
-    background: var(--grad-accent);
-    color: #0a0e14;
-    display: grid; place-items: center;
-    font-size: 15px; font-weight: 800;
-    box-shadow: 0 4px 12px rgba(110,168,255,.5), 0 0 0 3px var(--bg-1);
-    cursor: pointer;
-    transition: transform .1s;
-    border: none;
-  }
-  .avatar-edit-badge:active { transform: scale(.92); }
-
+  .avatar-spinner .spinner { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  .avatar-edit-badge { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: var(--grad-accent); color: #0a0e14; display: grid; place-items: center; font-size: 15px; font-weight: 800; box-shadow: 0 4px 12px rgba(110,168,255,.5), 0 0 0 3px var(--bg-1); cursor: pointer; border: none; }
   .profile .info { flex: 1; min-width: 0; }
-  .profile .info b {
-    display: block; font-size: 16px; color: var(--text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-weight: 700;
-  }
+  .profile .info b { display: block; font-size: 16px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
   .profile .info span { font-size: 12px; color: var(--accent-1); font-weight: 500; }
-
   .avatar-actions { display: flex; gap: 8px; margin-top: 10px; }
-  .avatar-btn {
-    padding: 8px 14px; border-radius: 9px;
-    font-size: 12px; font-weight: 600; font-family: inherit;
-    cursor: pointer; display: flex; align-items: center; gap: 6px;
-    transition: all .15s;
-    border: 1px solid var(--line);
-    background: rgba(10,14,20,.5);
-    color: var(--text-dim);
-  }
-  .avatar-btn:hover { color: var(--text); border-color: var(--accent-1); }
-  .avatar-btn:active { transform: scale(.97); }
-  .avatar-btn.primary {
-    background: rgba(110,168,255,.12);
-    border-color: rgba(110,168,255,.4);
-    color: var(--accent-1);
-  }
-  .avatar-btn.danger {
-    background: rgba(255,107,122,.08);
-    border-color: rgba(255,107,122,.35);
-    color: #ff9ba8;
-  }
+  .avatar-btn { padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .15s; border: 1px solid var(--line); background: rgba(10,14,20,.5); color: var(--text-dim); }
+  .avatar-btn.primary { background: rgba(110,168,255,.12); border-color: rgba(110,168,255,.4); color: var(--accent-1); }
+  .avatar-btn.danger { background: rgba(255,107,122,.08); border-color: rgba(255,107,122,.35); color: #ff9ba8; }
   .avatar-btn:disabled { opacity: .4; cursor: not-allowed; }
 
   .friend-add { display: flex; gap: 8px; }
-  .friend-add input {
-    flex: 1; padding: 14px 16px;
-    background: rgba(10,14,20,.55); color: var(--text);
-    border: 1px solid var(--line); border-radius: 11px;
-    font-size: 15px; font-family: inherit; outline: none;
-  }
+  .friend-add input { flex: 1; padding: 14px 16px; background: rgba(10,14,20,.55); color: var(--text); border: 1px solid var(--line); border-radius: 11px; font-size: 15px; font-family: inherit; outline: none; }
   .friend-add input::placeholder { color: var(--text-mute); }
-  .friend-add input:focus {
-    border-color: var(--accent-1);
-    box-shadow: 0 0 0 4px rgba(110,168,255,.14);
-  }
-  .friend-add button {
-    width: 50px; height: 50px; padding: 0;
-    border: none; border-radius: 11px;
-    background: var(--grad-accent); color: #0a0e14;
-    font-weight: 800; font-size: 22px; cursor: pointer;
-    box-shadow: 0 6px 18px rgba(110,168,255,.4);
-    display: grid; place-items: center;
-  }
-  .friend-add button:active { transform: scale(.95); }
-  #addMsg {
-    font-size: 12px; margin-top: 10px; min-height: 18px;
-    line-height: 1.4; word-break: break-word; padding: 0 2px;
-  }
+  .friend-add input:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14); }
+  .friend-add button { width: 50px; height: 50px; padding: 0; border: none; border-radius: 11px; background: var(--grad-accent); color: #0a0e14; font-weight: 800; font-size: 22px; cursor: pointer; box-shadow: 0 6px 18px rgba(110,168,255,.4); display: grid; place-items: center; }
+  #addMsg { font-size: 12px; margin-top: 10px; min-height: 18px; line-height: 1.4; word-break: break-word; padding: 0 2px; }
 
-  .friend-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px; margin-bottom: 8px;
-    background: var(--grad-glass);
-    border: 1px solid var(--line); border-radius: var(--radius-md);
-    cursor: pointer; transition: all .18s;
-  }
-  .friend-item:active {
-    background: rgba(110,168,255,.12);
-    border-color: var(--accent-1);
-    transform: scale(.99);
-  }
-  .friend-item img {
-    width: 46px; height: 46px; border-radius: 50%;
-    object-fit: cover; background: var(--bg-2);
-    border: 2px solid var(--line-hi); flex-shrink: 0;
-  }
-  .friend-item .name {
-    font-size: 15px; color: var(--text); font-weight: 600;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .friend-item { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; background: var(--grad-glass); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; transition: all .18s; }
+  .friend-item:active { background: rgba(110,168,255,.12); border-color: var(--accent-1); }
+  .friend-item img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: var(--bg-2); border: 2px solid var(--line-hi); flex-shrink: 0; }
+  .friend-item .name { font-size: 15px; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .friend-item .status { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
   .friend-item .status.online { color: var(--accent-3); }
+  .friend-item .actions { margin-left: auto; display: flex; gap: 6px; }
+  .friend-item .actions button { padding: 6px 10px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-accept { background: var(--grad-accent); color: #0a0e14; }
+  .btn-decline { background: rgba(255,107,122,.15); color: #ff9ba8; border: 1px solid rgba(255,107,122,.35); }
 
-  .empty-note {
-    font-size: 13px; color: var(--text-mute);
-    padding: 18px 4px; text-align: center;
-    border: 1px dashed var(--line-hi);
-    border-radius: var(--radius-md);
-    background: rgba(10,14,20,.3);
-    line-height: 1.6;
-  }
+  .empty-note { font-size: 13px; color: var(--text-mute); padding: 18px 4px; text-align: center; border: 1px dashed var(--line-hi); border-radius: 14px; background: rgba(10,14,20,.3); line-height: 1.6; }
+  #logoutBtn { width: 100%; padding: 14px; border: 1px solid rgba(255,107,122,.35); border-radius: 12px; background: linear-gradient(180deg, rgba(255,107,122,.15) 0%, rgba(255,107,122,.08) 100%); color: #ff8b96; font-weight: 700; font-size: 15px; font-family: inherit; cursor: pointer; }
 
-  #logoutBtn {
-    width: 100%; padding: 14px;
-    border: 1px solid rgba(255,107,122,.35);
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgba(255,107,122,.15) 0%, rgba(255,107,122,.08) 100%);
-    color: #ff8b96; font-weight: 700; font-size: 15px; font-family: inherit;
-    cursor: pointer; transition: all .15s;
-  }
-  #logoutBtn:active {
-    background: linear-gradient(180deg, rgba(255,107,122,.25) 0%, rgba(255,107,122,.15) 100%);
-  }
-
-  #bottomNav {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    height: calc(var(--nav-h) + var(--safe-bottom));
-    padding-bottom: var(--safe-bottom);
-    background: linear-gradient(180deg, rgba(17,22,31,.95) 0%, rgba(10,14,20,.98) 100%);
-    border-top: 1px solid var(--line-hi);
-    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    z-index: 1500; display: none;
-  }
+  #bottomNav { position: absolute; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: linear-gradient(180deg, rgba(17,22,31,.95) 0%, rgba(10,14,20,.98) 100%); border-top: 1px solid var(--line-hi); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 1500; display: none; }
   .nav-inner { display: flex; height: var(--nav-h); align-items: stretch; }
-  .nav-btn {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 4px; background: none; border: none; cursor: pointer;
-    color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit;
-    padding: 8px 4px;
-  }
-  .nav-btn svg {
-    width: 24px; height: 24px;
-    stroke: currentColor; fill: none;
-    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-  }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit; padding: 8px 4px; position: relative; }
+  .nav-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .nav-btn.active { color: var(--accent-1); }
-  .nav-btn.active svg { filter: drop-shadow(0 0 8px rgba(110,168,255,.6)); }
+  .nav-btn .badge { position: absolute; top: 6px; right: 22%; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; display: none; place-items: center; }
+  .nav-btn .badge.visible { display: grid; }
+
+  /* Маршрут: панель шагов */
+  #routePanel {
+    position: absolute; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
+    z-index: 1500; max-height: 34vh; overflow-y: auto;
+    background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 16px;
+    box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    display: none; padding: 12px 14px;
+  }
+  #routePanel.visible { display: block; }
+  #routePanel .route-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  #routePanel .route-summary { font-size: 13px; font-weight: 700; color: var(--text); }
+  #routePanel .route-summary span { color: var(--accent-1); }
+  #routePanel .route-close { background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; padding: 2px 8px; }
+  .route-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .route-step:last-child { border-bottom: none; }
+  .route-step .icon { width: 26px; height: 26px; border-radius: 8px; background: rgba(110,168,255,.15); display: grid; place-items: center; flex-shrink: 0; font-size: 14px; color: var(--accent-1); }
+  .route-step .txt { flex: 1; line-height: 1.35; }
+  .route-step .txt b { color: var(--text); }
+  .route-step .dist { color: var(--text-mute); font-size: 11px; white-space: nowrap; padding-top: 2px; }
+
+  /* Диалог подтверждения */
+  #confirmModal {
+    position: fixed; inset: 0; z-index: 4000; display: none;
+    align-items: center; justify-content: center; background: rgba(0,0,0,.6);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  #confirmModal.visible { display: flex; }
+  .confirm-box {
+    width: 90%; max-width: 340px; background: linear-gradient(180deg, #1a212c 0%, #11161f 100%);
+    border: 1px solid var(--line-hi); border-radius: 20px; padding: 24px;
+    box-shadow: var(--shadow-lg); animation: rise .25s ease;
+  }
+  .confirm-box h3 { font-size: 17px; margin-bottom: 8px; color: var(--text); }
+  .confirm-box p { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.45; }
+  .confirm-box .btns { display: flex; gap: 10px; }
+  .confirm-box .btns button {
+    flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700;
+    font-size: 14px; font-family: inherit; cursor: pointer;
+  }
+  .confirm-box .btn-no { background: rgba(255,255,255,.08); color: var(--text-dim); }
+  .confirm-box .btn-yes { background: var(--grad-accent); color: #0a0e14; }
 
   .friend-marker { position: relative; }
-  .friend-marker .ring {
-    position: absolute; inset: -6px; border-radius: 50%;
-    background: conic-gradient(from 0deg, #6ea8ff, #9b7bff, #38e2c8, #6ea8ff);
-    animation: spin 4s linear infinite;
-    filter: blur(1px); opacity: .8;
-  }
-  .friend-marker .inner {
-    position: relative; width: 44px; height: 44px;
-    border-radius: 50%; background: var(--bg-1);
-    display: grid; place-items: center;
-    box-shadow: 0 6px 18px rgba(0,0,0,.6);
-  }
-  .friend-marker img {
-    width: 38px; height: 38px; border-radius: 50%;
-    object-fit: cover; background: var(--bg-2); display: block;
-  }
-  .friend-marker::after {
-    content: ""; position: absolute; left: 50%; bottom: -10px;
-    transform: translateX(-50%); width: 0; height: 0;
-    border-left: 7px solid transparent;
-    border-right: 7px solid transparent;
-    border-top: 10px solid #6ea8ff;
-    filter: drop-shadow(0 3px 6px rgba(110,168,255,.5));
-  }
-  .me-marker {
-    width: 22px; height: 22px;
-    background: var(--grad-accent); border-radius: 50%;
-    border: 3px solid #fff;
-    box-shadow: 0 0 0 8px rgba(110,168,255,.3), 0 0 24px rgba(110,168,255,.6);
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(110,168,255,.55), 0 0 24px rgba(110,168,255,.6); }
-    70% { box-shadow: 0 0 0 18px rgba(110,168,255,0), 0 0 24px rgba(110,168,255,.6); }
-    100% { box-shadow: 0 0 0 0 rgba(110,168,255,0), 0 0 24px rgba(110,168,255,.6); }
-  }
+  .friend-marker .ring { position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(from 0deg, #6ea8ff, #9b7bff, #38e2c8, #6ea8ff); animation: spin 4s linear infinite; filter: blur(1px); opacity: .8; }
+  .friend-marker .inner { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-1); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.6); }
+  .friend-marker img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--bg-2); display: block; }
+  .friend-marker::after { content: ""; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid #6ea8ff; }
+  .me-marker { width: 22px; height: 22px; background: var(--grad-accent); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(110,168,255,.3), 0 0 24px rgba(110,168,255,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(110,168,255,.55),0 0 24px rgba(110,168,255,.6)} 70%{box-shadow:0 0 0 18px rgba(110,168,255,0),0 0 24px rgba(110,168,255,.6)} 100%{box-shadow:0 0 0 0 rgba(110,168,255,0),0 0 24px rgba(110,168,255,.6)} }
 
-  .leaflet-control-zoom {
-    border-radius: 12px !important; overflow: hidden;
-    box-shadow: var(--shadow-md) !important;
-    border: 1px solid var(--line-hi) !important;
-  }
-  .leaflet-control-zoom a {
-    background: var(--glass) !important; color: var(--text) !important;
-    border-color: var(--line) !important;
-    backdrop-filter: blur(20px);
-  }
-  .leaflet-control-attribution {
-    background: rgba(10,14,20,.75) !important;
-    color: var(--text-mute) !important;
-    backdrop-filter: blur(12px);
-    border-radius: 8px; padding: 3px 8px; font-size: 10px;
-  }
+  .poi-marker { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: #fff; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .poi-camera { background: #ff6b7a; }
+  .poi-signal { background: #ffb347; }
+
+  .leaflet-control-zoom { border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-md) !important; border: 1px solid var(--line-hi) !important; }
+  .leaflet-control-zoom a { background: var(--glass) !important; color: var(--text) !important; border-color: var(--line) !important; backdrop-filter: blur(20px); }
+  .leaflet-control-attribution { background: rgba(10,14,20,.75) !important; color: var(--text-mute) !important; backdrop-filter: blur(12px); border-radius: 8px; padding: 3px 8px; font-size: 10px; }
   .leaflet-control-attribution a { color: var(--accent-1) !important; }
-  .leaflet-popup-content-wrapper {
-    background: var(--glass-hi) !important; color: var(--text) !important;
-    border: 1px solid var(--line-hi) !important;
-    border-radius: 12px !important;
-    box-shadow: var(--shadow-lg) !important;
-    backdrop-filter: blur(20px);
-  }
-  .leaflet-popup-tip {
-    background: var(--glass-hi) !important;
-    border: 1px solid var(--line-hi) !important;
-  }
+  .leaflet-popup-content-wrapper { background: var(--glass-hi) !important; color: var(--text) !important; border: 1px solid var(--line-hi) !important; border-radius: 12px !important; box-shadow: var(--shadow-lg) !important; backdrop-filter: blur(20px); }
+  .leaflet-popup-tip { background: var(--glass-hi) !important; border: 1px solid var(--line-hi) !important; }
   .leaflet-popup-content { font-family: inherit !important; font-size: 13px !important; }
-  .leaflet-popup-close-button { color: var(--text-dim) !important; }
 
-  /* ============ INSTALL BUTTON (PWA) ============ */
   #installBtn {
-    position: fixed;
-    bottom: calc(82px + var(--safe-bottom));
-    left: 50%; transform: translateX(-50%);
-    z-index: 2500;
-    padding: 12px 22px;
-    background: var(--grad-accent);
-    color: #0a0e14; font-weight: 700; font-size: 14px;
-    border: none; border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(110,168,255,.55);
-    cursor: pointer; font-family: inherit;
-    display: none;
+    position: fixed; bottom: calc(82px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+    z-index: 2500; padding: 12px 22px; background: var(--grad-accent); color: #0a0e14;
+    font-weight: 700; font-size: 14px; border: none; border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(110,168,255,.55); cursor: pointer; font-family: inherit; display: none;
   }
-  #installBtn:active { transform: translateX(-50%) scale(.96); }
 
   @media (max-width: 768px) {
     #menuBtn { display: none; }
     #bottomNav { display: block; }
     #centerBtn { display: grid; }
-    .leaflet-control-zoom {
-      bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)) !important;
-      left: 12px !important;
-    }
+    .leaflet-control-zoom { bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)) !important; left: 12px !important; }
     .leaflet-bottom.leaflet-left { bottom: calc(var(--nav-h) + var(--safe-bottom)); }
-    .leaflet-control-attribution {
-      margin-bottom: calc(var(--nav-h) + var(--safe-bottom) + 4px) !important;
-      font-size: 9px;
-    }
-    #panel {
-      top: auto; left: 0; right: 0; bottom: 0;
-      width: 100%; height: 82vh; max-height: 82vh;
-      border-radius: 24px 24px 0 0;
-      border-left: none; border-top: 1px solid var(--line-hi);
-      padding: 10px 18px calc(24px + var(--safe-bottom));
-      transform: translateY(100%);
-      transition: transform .32s cubic-bezier(.4,0,.2,1);
-      box-shadow: 0 -12px 50px rgba(0,0,0,.7);
-    }
+    .leaflet-control-attribution { margin-bottom: calc(var(--nav-h) + var(--safe-bottom) + 4px) !important; font-size: 9px; }
+    #panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 82vh; max-height: 82vh; border-radius: 24px 24px 0 0; border-left: none; border-top: 1px solid var(--line-hi); padding: 10px 18px calc(24px + var(--safe-bottom)); transform: translateY(100%); transition: transform .32s cubic-bezier(.4,0,.2,1); box-shadow: 0 -12px 50px rgba(0,0,0,.7); }
     #panel.open { right: 0; transform: translateY(0); }
     .sheet-handle { display: block; }
     .close { display: none; }
-    #panel.open::before {
-      content: ""; position: fixed; inset: 0;
-      background: rgba(0,0,0,.5); z-index: -1; animation: fadeIn .25s ease;
-    }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    #panel.open::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: -1; }
     .section { margin-bottom: 22px; }
     .friend-item { padding: 14px; }
     .friend-item img { width: 50px; height: 50px; }
     .friend-item .name { font-size: 16px; }
-    .friend-item .status { font-size: 13px; }
     .tab { padding: 14px; font-size: 14px; }
-    .field input { padding: 16px 14px; }
-    .btn-primary { padding: 17px; }
     #searchInput { padding: 15px 96px 15px 16px; font-size: 16px; }
     #searchBtn { width: 46px; height: 46px; }
     #results { top: calc(80px + var(--safe-top)); max-height: 50vh; }
+    #routePanel { bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); max-height: 30vh; }
   }
-
   @media (max-width: 400px) {
     .card { padding: 28px 22px; }
     .logo-text { font-size: 22px; }
     #panel { height: 88vh; max-height: 88vh; }
     .avatar-wrap { width: 72px; height: 72px; }
-    .profile .info b { font-size: 15px; }
   }
-
   @media (min-width: 769px) {
     #bottomNav, #centerBtn, .sheet-handle { display: none !important; }
   }
@@ -669,78 +352,52 @@
 </head>
 <body>
 
-<!-- ============ SPLASH ============ -->
 <div id="splash">
-  <div class="splash-logo">
-    <div class="logo-mark">M</div>
-    <div class="logo-text">M<span>Maps</span></div>
-  </div>
+  <div class="splash-logo"><div class="logo-mark">M</div><div class="logo-text">M<span>Maps</span></div></div>
   <div class="spinner"></div>
-  <div class="splash-hint" id="splashHint">Проверяем сессию...</div>
+  <div class="splash-hint">Проверяем сессию...</div>
 </div>
 
-<!-- ============ TOAST ============ -->
 <div id="toast"></div>
 
-<!-- ============ AUTH ============ -->
 <div id="authScreen">
   <div class="card">
-    <div class="logo">
-      <div class="logo-mark">M</div>
-      <div class="logo-text">M<span>Maps</span></div>
-    </div>
-
+    <div class="logo"><div class="logo-mark">M</div><div class="logo-text">M<span>Maps</span></div></div>
     <div class="tabs">
       <div class="tab active" data-tab="login">Войти</div>
       <div class="tab" data-tab="register">Регистрация</div>
     </div>
-
     <div class="err" id="authErr"></div>
-
-    <div class="field">
-      <input id="login" type="text" placeholder="Логин" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
-    </div>
+    <div class="field"><input id="login" type="text" placeholder="Логин" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" /></div>
     <div class="hint">a-z, 0-9, _ ; от 3 до 20 символов</div>
-
-    <div class="field">
-      <input id="password" type="password" placeholder="Пароль" autocomplete="current-password" />
-    </div>
-
-    <div class="field" id="nameField" style="display:none">
-      <input id="name" type="text" placeholder="Отображаемое имя" />
-    </div>
-
+    <div class="field"><input id="password" type="password" placeholder="Пароль" autocomplete="current-password" /></div>
+    <div class="field" id="nameField" style="display:none"><input id="name" type="text" placeholder="Отображаемое имя" /></div>
     <button class="btn-primary" id="authBtn">Войти</button>
   </div>
 </div>
 
-<!-- ============ APP ============ -->
 <div id="app">
   <div id="map"></div>
-
   <div id="topbar">
     <div class="search-wrap">
       <input id="searchInput" placeholder="Поиск улицы или адреса..." />
-      <button id="clearBtn" title="Очистить">✕</button>
-      <button id="searchBtn" title="Найти">🔍</button>
+      <button id="clearBtn">✕</button>
+      <button id="searchBtn">🔍</button>
     </div>
-    <button id="menuBtn" title="Профиль и друзья">👤</button>
+    <button id="menuBtn">👤</button>
   </div>
-
   <div id="results"></div>
-
-  <button id="centerBtn" title="Моё местоположение">◎</button>
+  <button id="centerBtn">◎</button>
 
   <div id="panel">
     <div class="sheet-handle"></div>
     <button class="close" id="closePanel">×</button>
-
     <div class="section">
       <div class="profile">
         <div class="avatar-wrap" id="avatarWrap">
-          <img id="myAvatar" src="https://api.dicebear.com/7.x/identicon/svg?seed=me" alt="Аватар" />
+          <img id="myAvatar" src="https://api.dicebear.com/7.x/identicon/svg?seed=me" alt="" />
           <div class="avatar-spinner"><div class="spinner"></div></div>
-          <button class="avatar-edit-badge" id="avatarEditBadge" title="Сменить аватар">✎</button>
+          <button class="avatar-edit-badge" id="avatarEditBadge">✎</button>
           <input type="file" id="avatarInput" accept="image/*" style="display:none" />
         </div>
         <div class="info">
@@ -758,9 +415,14 @@
       <div class="section-title">Добавить друга</div>
       <div class="friend-add">
         <input id="friendLogin" placeholder="логин друга" autocapitalize="off" autocorrect="off" spellcheck="false" />
-        <button id="addFriendBtn" title="Добавить">+</button>
+        <button id="addFriendBtn">+</button>
       </div>
       <div id="addMsg"></div>
+    </div>
+
+    <div class="section" id="requestsSection" style="display:none">
+      <div class="section-title">Входящие заявки</div>
+      <div id="requestsList"></div>
     </div>
 
     <div class="section">
@@ -769,6 +431,14 @@
     </div>
 
     <button id="logoutBtn">Выйти</button>
+  </div>
+
+  <div id="routePanel">
+    <div class="route-head">
+      <div class="route-summary" id="routeSummary">—</div>
+      <button class="route-close" id="routeClose">×</button>
+    </div>
+    <div id="routeSteps"></div>
   </div>
 
   <nav id="bottomNav">
@@ -780,6 +450,7 @@
       <button class="nav-btn" data-nav="friends">
         <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span>Друзья</span>
+        <span class="badge" id="reqBadge">0</span>
       </button>
       <button class="nav-btn" data-nav="profile">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
@@ -789,57 +460,43 @@
   </nav>
 </div>
 
-<!-- Кнопка установки PWA -->
+<!-- Модалка подтверждения -->
+<div id="confirmModal">
+  <div class="confirm-box">
+    <h3 id="confirmTitle">Начать маршрут?</h3>
+    <p id="confirmText"></p>
+    <div class="btns">
+      <button class="btn-no" id="confirmNo">Нет</button>
+      <button class="btn-yes" id="confirmYes">Да</button>
+    </div>
+  </div>
+</div>
+
 <button id="installBtn">⬇ Установить MMaps</button>
 
-<!-- ============ SCRIPTS ============ -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
 
-<!-- PWA: регистрация SW и баннер установки (обычный скрипт) -->
 <script>
+  // PWA: SW + install
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" })
-        .then((reg) => {
-          console.log("[MMaps] SW registered:", reg.scope);
-          reg.addEventListener("updatefound", () => {
-            const nw = reg.installing;
-            nw?.addEventListener("statechange", () => {
-              if (nw.state === "installed" && navigator.serviceWorker.controller) {
-                nw.postMessage("SKIP_WAITING");
-              }
-            });
-          });
-        })
-        .catch((err) => console.warn("[MMaps] SW register failed:", err));
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
     });
   }
-
   let deferredPrompt = null;
   const installBtn = document.getElementById("installBtn");
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtn.style.display = "block";
-  });
-
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; installBtn.style.display = "block"; });
   installBtn.addEventListener("click", async () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    console.log("[MMaps] install outcome:", outcome);
+    await deferredPrompt.userChoice;
     deferredPrompt = null;
     installBtn.style.display = "none";
   });
-
-  window.addEventListener("appinstalled", () => {
-    console.log("[MMaps] PWA installed");
-    installBtn.style.display = "none";
-  });
+  window.addEventListener("appinstalled", () => { installBtn.style.display = "none"; });
 </script>
 
-<!-- Основная логика -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
@@ -848,12 +505,11 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc, updateDoc,
-  collection, query, where, getDocs, arrayUnion, onSnapshot
+  collection, query, where, getDocs, arrayUnion, onSnapshot,
+  deleteDoc, serverTimestamp, limit
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-/* ============================================================
-   1. КОНФИГ
-   ============================================================ */
+/* ========== КОНФИГ ========== */
 const firebaseConfig = {
   apiKey: "AIzaSyBtS3MI-EKC-GJueDyCWLGEURFrXyxc0go",
   authDomain: "mmaps-3148c.firebaseapp.com",
@@ -862,58 +518,55 @@ const firebaseConfig = {
   messagingSenderId: "143272684779",
   appId: "1:143272684779:web:4eaf3d0d4e31799ec3e2ae"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-/* ============================================================
-   2. КОНСТАНТЫ
-   ============================================================ */
+/* ========== КОНСТАНТЫ ========== */
 const EMAIL_DOMAIN = "mmaps.local";
 const LOGIN_REGEX = /^[a-z0-9_]{3,20}$/;
 const LOGIN_STORAGE_KEY = "mmaps_last_login";
 const AVATAR_SIZE = 256;
 const AVATAR_MAX_BYTES = 200 * 1024;
-const loginToEmail = (login) => `${login.toLowerCase()}@${EMAIL_DOMAIN}`;
-const DEFAULT_AVATAR = (seed) =>
-  `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(seed || "user")}`;
+const loginToEmail = (l) => `${l.toLowerCase()}@${EMAIL_DOMAIN}`;
+const DEFAULT_AVATAR = (seed) => `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(seed || "user")}`;
 const $ = (id) => document.getElementById(id);
 
-/* ============================================================
-   3. ГЛОБАЛЬНЫЕ
-   ============================================================ */
+/* ========== ГЛОБАЛЬНЫЕ ========== */
 let currentUser = null;
 let currentUserData = null;
-let map, meMarker, friendsLayer;
+let map, meMarker, friendsLayer, routeLayer;
 let friendsMarkers = {};
 let locationWatchId = null;
 let unsubscribeFriends = null;
+let unsubscribeRequests = null;
 let lastMeLocation = null;
+let userCity = null;
+let routingControl = null;
+let routePOILayer = null;
 let toastTimer = null;
 let avatarUploading = false;
+let lastSearchAt = 0;
 
-/* ============================================================
-   4. ЛОГГЕРЫ + ТОСТ
-   ============================================================ */
+/* ========== УТИЛИТЫ ========== */
 function logErr(where, e) {
   const code = e?.code || "unknown";
-  const msg  = e?.message || String(e);
+  const msg = e?.message || String(e);
   console.error(`[MMaps][${where}] ${code}: ${msg}`, e);
   return { code, msg };
 }
 function humanErr(e, fallback) {
-  const code = e?.code || "";
   const map = {
-    "permission-denied":        "Нет доступа к базе. Проверьте правила Firestore.",
-    "unauthenticated":          "Сессия истекла. Войдите заново.",
-    "auth/invalid-credential":  "Неверный логин или пароль.",
-    "auth/email-already-in-use":"Этот логин уже занят.",
-    "auth/weak-password":       "Пароль минимум 6 символов.",
-    "auth/invalid-email":       "Некорректный логин.",
+    "permission-denied": "Нет доступа к базе. Проверьте правила Firestore.",
+    "unauthenticated": "Сессия истекла. Войдите заново.",
+    "auth/invalid-credential": "Неверный логин или пароль.",
+    "auth/email-already-in-use": "Этот логин уже занят.",
+    "auth/weak-password": "Пароль минимум 6 символов.",
+    "auth/invalid-email": "Некорректный логин.",
     "auth/network-request-failed": "Нет соединения с Firebase.",
-    "unavailable":              "Firestore недоступен. Проверьте интернет.",
-    "not-found":                "Документ не найден."
+    "unavailable": "Firestore недоступен. Проверьте интернет.",
+    "not-found": "Документ не найден."
   };
   return map[code] || fallback || e?.message || "Неизвестная ошибка";
 }
@@ -924,24 +577,18 @@ function showToast(text, ms = 2500) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("visible"), ms);
 }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
-/* ============================================================
-   5. АВТОВХОД
-   ============================================================ */
-setPersistence(auth, browserLocalPersistence).catch(e => logErr("setPersistence", e));
-
-/* ============================================================
-   6. UI: AUTH
-   ============================================================ */
+/* ========== AUTH UI ========== */
 let authMode = "login";
-
 document.querySelectorAll(".tab").forEach(tab => {
   tab.onclick = () => {
     authMode = tab.dataset.tab;
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
     $("nameField").style.display = authMode === "register" ? "block" : "none";
     $("authBtn").textContent = authMode === "register" ? "Зарегистрироваться" : "Войти";
-    $("password").autocomplete = authMode === "register" ? "new-password" : "current-password";
     $("authErr").textContent = "";
   };
 });
@@ -951,43 +598,21 @@ $("authBtn").onclick = async () => {
   const password = $("password").value;
   const displayName = $("name").value.trim();
   $("authErr").textContent = "";
-
   if (!login || !password) return ($("authErr").textContent = "Заполните логин и пароль");
-  if (!LOGIN_REGEX.test(login)) {
-    return ($("authErr").textContent = "Логин: a-z, 0-9, _ ; от 3 до 20 символов");
-  }
-  if (authMode === "register" && !displayName) {
-    return ($("authErr").textContent = "Введите отображаемое имя");
-  }
+  if (!LOGIN_REGEX.test(login)) return ($("authErr").textContent = "Логин: a-z, 0-9, _ ; от 3 до 20 символов");
+  if (authMode === "register" && !displayName) return ($("authErr").textContent = "Введите отображаемое имя");
 
   $("authBtn").disabled = true;
   const email = loginToEmail(login);
-
   try {
     if (authMode === "register") {
-      try {
-        const dupQ = query(collection(db, "users"), where("username", "==", login));
-        const dupSnap = await getDocs(dupQ);
-        if (!dupSnap.empty) {
-          $("authErr").textContent = "Этот логин уже занят";
-          return;
-        }
-      } catch (e) {
-        const { code } = logErr("dupCheck", e);
-        if (code !== "permission-denied") {
-          $("authErr").textContent = humanErr(e, "Ошибка проверки логина");
-          return;
-        }
-      }
-
+      const dupQ = query(collection(db, "users"), where("username", "==", login));
+      const dupSnap = await getDocs(dupQ);
+      if (!dupSnap.empty) { $("authErr").textContent = "Этот логин уже занят"; return; }
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await setDoc(doc(db, "users", cred.user.uid), {
-        username: login,
-        displayName: displayName,
-        avatar: DEFAULT_AVATAR(login),
-        location: null,
-        friends: [],
-        updatedAt: Date.now()
+        username: login, displayName, avatar: DEFAULT_AVATAR(login),
+        location: null, friends: [], updatedAt: Date.now()
       });
       try { localStorage.setItem(LOGIN_STORAGE_KEY, login); } catch {}
     } else {
@@ -997,58 +622,33 @@ $("authBtn").onclick = async () => {
   } catch (e) {
     logErr("auth", e);
     $("authErr").textContent = humanErr(e, "Ошибка входа");
-  } finally {
-    $("authBtn").disabled = false;
-  }
+  } finally { $("authBtn").disabled = false; }
 };
-
 try {
-  const lastLogin = localStorage.getItem(LOGIN_STORAGE_KEY);
-  if (lastLogin) {
-    $("login").value = lastLogin;
-    setTimeout(() => $("password").focus(), 100);
-  }
+  const last = localStorage.getItem(LOGIN_STORAGE_KEY);
+  if (last) { $("login").value = last; setTimeout(() => $("password").focus(), 100); }
 } catch {}
 
-/* ============================================================
-   7. СОСТОЯНИЕ АВТОРИЗАЦИИ
-   ============================================================ */
+/* ========== AUTH STATE ========== */
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     currentUser = user;
     try {
       const snap = await getDoc(doc(db, "users", user.uid));
       currentUserData = snap.exists() ? snap.data() : {};
-    } catch (e) {
-      logErr("loadProfile", e);
-      currentUserData = {};
-    }
+    } catch (e) { logErr("loadProfile", e); currentUserData = {}; }
     hideSplash();
     $("authScreen").classList.remove("visible");
     $("app").style.display = "block";
-
-    const uname = currentUserData.username;
-    if (uname) {
-      let wasAuto = false;
-      try {
-        wasAuto = localStorage.getItem("mmaps_was_logged_in") === "1";
-        localStorage.setItem("mmaps_was_logged_in", "1");
-      } catch {}
-      if (wasAuto) showToast(`С возвращением, @${uname}`, 2500);
-    }
-
     initApp();
   } else {
-    currentUser = null;
-    currentUserData = null;
+    currentUser = null; currentUserData = null;
     cleanupApp();
     hideSplash();
     $("authScreen").classList.add("visible");
     $("app").style.display = "none";
-    try { localStorage.setItem("mmaps_was_logged_in", "0"); } catch {}
   }
 });
-
 function hideSplash() {
   const s = $("splash");
   if (!s) return;
@@ -1057,450 +657,288 @@ function hideSplash() {
 }
 setTimeout(() => {
   const s = $("splash");
-  if (s && !s.classList.contains("hidden")) {
-    console.warn("[MMaps] Firebase не ответил за 8с");
-    hideSplash();
-    $("authScreen").classList.add("visible");
-  }
+  if (s && !s.classList.contains("hidden")) { hideSplash(); $("authScreen").classList.add("visible"); }
 }, 8000);
 
-$("logoutBtn").onclick = async () => {
-  try {
-    await signOut(auth);
-    try { localStorage.setItem("mmaps_was_logged_in", "0"); } catch {}
-    showToast("Вы вышли из аккаунта");
-  } catch (e) { logErr("signOut", e); }
-};
+$("logoutBtn").onclick = async () => { try { await signOut(auth); } catch (e) { logErr("signOut", e); } };
 
-/* ============================================================
-   8. ИНИЦИАЛИЗАЦИЯ
-   ============================================================ */
+/* ========== INIT ========== */
 function initApp() {
   if (!map) {
-    map = L.map("map", { zoomControl: true, attributionControl: true })
-           .setView([55.751244, 37.618423], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19, attribution: "© OpenStreetMap"
-    }).addTo(map);
+    map = L.map("map", { zoomControl: true }).setView([55.751244, 37.618423], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
     friendsLayer = L.layerGroup().addTo(map);
+    routeLayer = L.layerGroup().addTo(map);
   }
-
   renderMyProfile();
-
   startLocationTracking();
   subscribeToFriends();
+  subscribeToRequests();
 
   $("menuBtn").onclick = () => $("panel").classList.add("open");
   $("closePanel").onclick = () => $("panel").classList.remove("open");
-
   $("searchBtn").onclick = doSearch;
   $("searchInput").onkeydown = (e) => { if (e.key === "Enter") doSearch(); };
-  $("searchInput").oninput = (e) => {
-    $("clearBtn").classList.toggle("visible", e.target.value.length > 0);
-  };
-  $("clearBtn").onclick = () => {
-    $("searchInput").value = "";
-    $("clearBtn").classList.remove("visible");
-    $("results").style.display = "none";
-  };
-
+  $("searchInput").oninput = (e) => $("clearBtn").classList.toggle("visible", e.target.value.length > 0);
+  $("clearBtn").onclick = () => { $("searchInput").value = ""; $("clearBtn").classList.remove("visible"); $("results").style.display = "none"; };
   $("avatarPickBtn").onclick = () => $("avatarInput").click();
   $("avatarEditBadge").onclick = () => $("avatarInput").click();
   $("avatarInput").onchange = handleAvatarChange;
   $("avatarDeleteBtn").onclick = handleAvatarDelete;
-
   $("addFriendBtn").onclick = handleAddFriend;
   $("friendLogin").onkeydown = (e) => { if (e.key === "Enter") handleAddFriend(); };
   $("centerBtn").onclick = centerOnMe;
-
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.onclick = () => handleNav(btn.dataset.nav);
-  });
-
+  $("routeClose").onclick = stopRoute;
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => handleNav(btn.dataset.nav));
   setupSheetSwipe();
+  setupConfirmModal();
 }
 
 function renderMyProfile() {
   $("myName").textContent = currentUserData.displayName || "Без имени";
   $("myEmail").textContent = "@" + (currentUserData.username || "—");
-
-  const avatarUrl = currentUserData.avatar || DEFAULT_AVATAR(currentUser.uid);
-  $("myAvatar").src = avatarUrl;
-
-  const isDefault = !currentUserData.avatar ||
-                    currentUserData.avatar === DEFAULT_AVATAR(currentUserData.username || currentUser.uid);
+  const url = currentUserData.avatar || DEFAULT_AVATAR(currentUser.uid);
+  $("myAvatar").src = url;
+  const isDefault = !currentUserData.avatar || currentUserData.avatar === DEFAULT_AVATAR(currentUserData.username || currentUser.uid);
   $("avatarDeleteBtn").style.display = isDefault ? "none" : "flex";
 }
 
 function cleanupApp() {
-  if (locationWatchId !== null) {
-    navigator.geolocation.clearWatch(locationWatchId);
-    locationWatchId = null;
-  }
+  if (locationWatchId !== null) { navigator.geolocation.clearWatch(locationWatchId); locationWatchId = null; }
   if (unsubscribeFriends) { unsubscribeFriends(); unsubscribeFriends = null; }
+  if (unsubscribeRequests) { unsubscribeRequests(); unsubscribeRequests = null; }
+  stopRoute();
   friendsMarkers = {};
   if (friendsLayer) friendsLayer.clearLayers();
   if (meMarker) { map.removeLayer(meMarker); meMarker = null; }
   lastMeLocation = null;
+  userCity = null;
 }
 
-/* ============================================================
-   9. BOTTOM NAV
-   ============================================================ */
-function handleNav(nav) {
-  document.querySelectorAll(".nav-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.nav === nav);
-  });
-  if (nav === "map") {
-    $("panel").classList.remove("open");
-  } else if (nav === "friends") {
-    $("panel").classList.add("open");
-    setTimeout(() => {
-      const el = $("friendsList");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 250);
-  } else if (nav === "profile") {
-    $("panel").classList.add("open");
-    setTimeout(() => {
-      const el = document.querySelector(".profile");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 250);
-  }
-}
-
-document.addEventListener("click", (e) => {
-  if (window.innerWidth > 768) return;
-  const panel = $("panel");
-  if (panel.classList.contains("open")) {
-    if (!e.target.closest("#panel") && !e.target.closest("#menuBtn")) {
-      panel.classList.remove("open");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.nav === "map");
-      });
-    }
-  }
-});
-
-function setupSheetSwipe() {
-  const panel = $("panel");
-  const handle = panel.querySelector(".sheet-handle");
-  let startY = 0, currentY = 0, dragging = false;
-
-  const onStart = (y) => {
-    if (window.innerWidth > 768) return;
-    startY = y; dragging = true;
-    panel.style.transition = "none";
-  };
-  const onMove = (y) => {
-    if (!dragging) return;
-    currentY = y;
-    const delta = Math.max(0, currentY - startY);
-    panel.style.transform = `translateY(${delta}px)`;
-  };
-  const onEnd = () => {
-    if (!dragging) return;
-    dragging = false;
-    panel.style.transition = "";
-    const delta = currentY - startY;
-    if (delta > 120) {
-      panel.classList.remove("open");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.nav === "map");
-      });
-    }
-    panel.style.transform = "";
-  };
-
-  handle?.addEventListener("touchstart", (e) => {
-    e.preventDefault();
-    onStart(e.touches[0].clientY);
-  }, { passive: false });
-  handle?.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
-  handle?.addEventListener("touchend", onEnd);
-
-  panel.addEventListener("touchstart", (e) => {
-    if (window.innerWidth > 768) return;
-    if (panel.scrollTop === 0) onStart(e.touches[0].clientY);
-  }, { passive: true });
-  panel.addEventListener("touchmove", (e) => {
-    if (dragging) {
-      const delta = e.touches[0].clientY - startY;
-      if (delta > 10) panel.style.transform = `translateY(${Math.max(0, delta)}px)`;
-    }
-  }, { passive: true });
-  panel.addEventListener("touchend", onEnd);
-}
-
-/* ============================================================
-   10. ГЕОЛОКАЦИЯ
-   ============================================================ */
+/* ========== ГЕОЛОКАЦИЯ + ГОРОД ========== */
 function centerOnMe() {
-  if (lastMeLocation) {
-    map.setView([lastMeLocation.lat, lastMeLocation.lng], 16);
-  } else {
-    showToast("Местоположение ещё не определено");
-  }
+  if (lastMeLocation) map.setView([lastMeLocation.lat, lastMeLocation.lng], 16);
+  else showToast("Местоположение ещё не определено");
 }
-
 function startLocationTracking() {
   if (!navigator.geolocation) return;
   locationWatchId = navigator.geolocation.watchPosition(
     async (pos) => {
       const { latitude: lat, longitude: lng } = pos.coords;
       lastMeLocation = { lat, lng };
-
       if (!meMarker) {
-        const icon = L.divIcon({
-          html: `<div class="me-marker"></div>`,
-          className: "", iconSize: [22, 22], iconAnchor: [11, 11]
-        });
+        const icon = L.divIcon({ html: `<div class="me-marker"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] });
         meMarker = L.marker([lat, lng], { icon }).addTo(map).bindPopup("Вы здесь");
         map.setView([lat, lng], 15);
-      } else {
-        meMarker.setLatLng([lat, lng]);
-      }
-
+      } else meMarker.setLatLng([lat, lng]);
       if (!auth.currentUser) return;
-      try {
-        await updateDoc(doc(db, "users", currentUser.uid), {
-          location: { lat, lng }, updatedAt: Date.now()
-        });
-      } catch (e) { logErr("updateLocation", e); }
+      try { await updateDoc(doc(db, "users", currentUser.uid), { location: { lat, lng }, updatedAt: Date.now() }); } catch (e) { logErr("updateLocation", e); }
+      if (!userCity) detectUserCity(lat, lng);
     },
     (err) => console.warn("geo error:", err.message),
     { enableHighAccuracy: true, maximumAge: 8000, timeout: 15000 }
   );
 }
 
-/* ============================================================
-   11. ПОИСК
-   ============================================================ */
-let lastSearchAt = 0;
+/* ========== ОПРЕДЕЛЕНИЕ ГОРОДА ========== */
+async function detectUserCity(lat, lng) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1`;
+    const res = await fetch(url, { headers: { "Accept": "application/json" } });
+    const data = await res.json();
+    const addr = data.address || {};
+    const cityName = addr.city || addr.town || addr.village || addr.state || null;
+    if (!cityName) return;
+    const sUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cityName)}&limit=1`;
+    const sRes = await fetch(sUrl, { headers: { "Accept": "application/json" } });
+    const sData = await sRes.json();
+    if (sData[0]?.boundingbox) {
+      const [s, n, w, e] = sData[0].boundingbox.map(Number);
+      userCity = { name: cityName, viewbox: [s, w, n, e] };
+      console.log("[MMaps] Город:", userCity);
+    }
+  } catch (e) { console.warn("[MMaps] city detect:", e); }
+}
 
+/* ========== ПОИСК С ПРИОРИТЕТОМ НА ГОРОД ========== */
 async function doSearch() {
   const q = $("searchInput").value.trim();
   if (!q) return;
-
   const now = Date.now();
-  if (now - lastSearchAt < 1000) {
-    await new Promise(r => setTimeout(r, 1000 - (now - lastSearchAt)));
-  }
+  if (now - lastSearchAt < 1000) await new Promise(r => setTimeout(r, 1000 - (now - lastSearchAt)));
   lastSearchAt = Date.now();
-
   try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&q=${encodeURIComponent(q)}`;
+    let url = `https://nominatim.openstreetmap.org/search?format=json&limit=8&q=${encodeURIComponent(q)}`;
+    if (userCity?.viewbox) {
+      const [s, w, n, e] = userCity.viewbox;
+      url += `&viewbox=${w},${n},${e},${s}&bounded=1`;
+    }
     const res = await fetch(url, { headers: { "Accept": "application/json" } });
-    const data = await res.json();
+    let data = await res.json();
+    if (!data.length && userCity?.viewbox) {
+      const fb = `https://nominatim.openstreetmap.org/search?format=json&limit=6&q=${encodeURIComponent(q)}`;
+      const fRes = await fetch(fb, { headers: { "Accept": "application/json" } });
+      data = await fRes.json();
+    }
     showSearchResults(data);
-  } catch (e) {
-    logErr("search", e);
-    showSearchResults([]);
-  }
+  } catch (e) { logErr("search", e); showSearchResults([]); }
 }
-
 function showSearchResults(list) {
   const box = $("results");
   box.innerHTML = "";
-  if (!list.length) {
-    box.innerHTML = `<div class="item">Ничего не найдено</div>`;
-    box.style.display = "block";
-    return;
-  }
+  if (!list.length) { box.innerHTML = `<div class="item">Ничего не найдено</div>`; box.style.display = "block"; return; }
   list.forEach(item => {
     const div = document.createElement("div");
     div.className = "item";
-    div.textContent = item.display_name;
+    const cityTag = userCity?.name && item.display_name.toLowerCase().includes(userCity.name.toLowerCase())
+      ? `<div class="sub">📍 ${escapeHtml(userCity.name)}</div>` : "";
+    div.innerHTML = `${escapeHtml(item.display_name)}${cityTag}`;
     div.onclick = () => {
       const lat = parseFloat(item.lat), lng = parseFloat(item.lon);
       map.setView([lat, lng], 16);
-      L.marker([lat, lng]).addTo(map).bindPopup(item.display_name).openPopup();
+      L.marker([lat, lng]).addTo(map).bindPopup(escapeHtml(item.display_name)).openPopup();
       box.style.display = "none";
       $("searchInput").value = item.display_name;
       $("clearBtn").classList.add("visible");
+      askStartRoute(lat, lng, item.display_name);
     };
     box.appendChild(div);
   });
   box.style.display = "block";
 }
-
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("#results") && !e.target.closest(".search-wrap")) {
-    $("results").style.display = "none";
-  }
+  if (!e.target.closest("#results") && !e.target.closest(".search-wrap")) $("results").style.display = "none";
 });
 
-/* ============================================================
-   12. АВАТАРКА
-   ============================================================ */
-async function handleAvatarChange(e) {
-  if (avatarUploading) return;
-  const file = e.target.files?.[0];
-  e.target.value = "";
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    showToast("Это не изображение");
-    return;
-  }
-  if (file.size > AVATAR_MAX_BYTES) {
-    showToast(`Файл больше ${Math.round(AVATAR_MAX_BYTES / 1024)} КБ — выберите поменьше`);
-    return;
-  }
-  if (!auth.currentUser) {
-    showToast("Сессия истекла. Войдите заново");
-    return;
-  }
-
-  avatarUploading = true;
-  setAvatarUploading(true);
-
-  try {
-    const dataUrl = await resizeImage(file, AVATAR_SIZE, 0.8);
-    await updateDoc(doc(db, "users", currentUser.uid), { avatar: dataUrl });
-    currentUserData.avatar = dataUrl;
-    $("myAvatar").src = dataUrl;
-    $("avatarDeleteBtn").style.display = "flex";
-    showToast("✓ Аватар обновлён");
-  } catch (err) {
-    logErr("avatar", err);
-    showToast(humanErr(err, "Не удалось сохранить аватар"));
-  } finally {
-    avatarUploading = false;
-    setAvatarUploading(false);
-  }
-}
-
-async function handleAvatarDelete() {
-  if (avatarUploading) return;
-  if (!auth.currentUser) return;
-
-  const username = currentUserData.username || currentUser.uid;
-  const defaultAvatar = DEFAULT_AVATAR(username);
-
-  avatarUploading = true;
-  setAvatarUploading(true);
-
-  try {
-    await updateDoc(doc(db, "users", currentUser.uid), { avatar: defaultAvatar });
-    currentUserData.avatar = defaultAvatar;
-    $("myAvatar").src = defaultAvatar;
-    $("avatarDeleteBtn").style.display = "none";
-    showToast("Аватар удалён");
-  } catch (err) {
-    logErr("avatarDelete", err);
-    showToast(humanErr(err, "Не удалось удалить аватар"));
-  } finally {
-    avatarUploading = false;
-    setAvatarUploading(false);
-  }
-}
-
-function setAvatarUploading(v) {
-  $("avatarWrap").classList.toggle("uploading", v);
-  $("avatarPickBtn").disabled = v;
-  $("avatarDeleteBtn").disabled = v;
-}
-
-function resizeImage(file, size, quality = 0.8) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        const min = Math.min(img.width, img.height);
-        const sx = (img.width - min) / 2;
-        const sy = (img.height - min) / 2;
-        ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = () => reject(new Error("Не удалось прочитать изображение"));
-      img.src = reader.result;
-    };
-    reader.onerror = () => reject(new Error("Ошибка чтения файла"));
-    reader.readAsDataURL(file);
-  });
-}
-
-/* ============================================================
-   13. ДРУЗЬЯ
-   ============================================================ */
+/* ========== ЗАЯВКИ В ДРУЗЬЯ ========== */
 async function handleAddFriend() {
   const login = $("friendLogin").value.trim().toLowerCase();
   const msg = $("addMsg");
   msg.textContent = "";
-
   if (!login) return;
-  if (!LOGIN_REGEX.test(login)) {
-    msg.style.color = "#ff9ba8";
-    msg.textContent = "Некорректный логин";
-    return;
-  }
-  if (login === (currentUserData.username || "").toLowerCase()) {
-    msg.style.color = "#ff9ba8";
-    msg.textContent = "Это ваш собственный логин";
-    return;
-  }
-  if (!auth.currentUser) {
-    msg.style.color = "#ff9ba8";
-    msg.textContent = "Сессия истекла. Войдите заново.";
-    return;
-  }
-
+  if (!LOGIN_REGEX.test(login)) { msg.style.color = "#ff9ba8"; msg.textContent = "Некорректный логин"; return; }
+  if (login === (currentUserData.username || "").toLowerCase()) { msg.style.color = "#ff9ba8"; msg.textContent = "Это ваш собственный логин"; return; }
+  if (!auth.currentUser) { msg.style.color = "#ff9ba8"; msg.textContent = "Сессия истекла"; return; }
   try {
     const q = query(collection(db, "users"), where("username", "==", login));
     const snap = await getDocs(q);
-    if (snap.empty) {
-      msg.style.color = "#ff9ba8";
-      msg.textContent = "Пользователь не найден";
-      return;
-    }
+    if (snap.empty) { msg.style.color = "#ff9ba8"; msg.textContent = "Пользователь не найден"; return; }
     const friendUid = snap.docs[0].id;
-    if ((currentUserData.friends || []).includes(friendUid)) {
-      msg.style.color = "#ff9ba8";
-      msg.textContent = "Уже в друзьях";
+    if ((currentUserData.friends || []).includes(friendUid)) { msg.style.color = "#ff9ba8"; msg.textContent = "Уже в друзьях"; return; }
+
+    // Проверяем, есть ли встречная заявка
+    const incomingId = `${friendUid}_${currentUser.uid}`;
+    const incomingSnap = await getDoc(doc(db, "friend_requests", incomingId));
+    if (incomingSnap.exists() && incomingSnap.data().status === "pending") {
+      // Принимаем автоматически
+      await acceptFriendRequest(incomingId);
+      msg.style.color = "#4ade80";
+      msg.textContent = "✓ Взаимная заявка — теперь вы друзья";
+      $("friendLogin").value = "";
       return;
     }
-    await updateDoc(doc(db, "users", currentUser.uid), {
-      friends: arrayUnion(friendUid)
+
+    // Создаём заявку
+    const reqId = `${currentUser.uid}_${friendUid}`;
+    const existing = await getDoc(doc(db, "friend_requests", reqId));
+    if (existing.exists() && existing.data().status === "pending") {
+      msg.style.color = "#ff9ba8"; msg.textContent = "Заявка уже отправлена"; return;
+    }
+    await setDoc(doc(db, "friend_requests", reqId), {
+      from: currentUser.uid, to: friendUid,
+      fromUsername: currentUserData.username || "",
+      fromDisplayName: currentUserData.displayName || "",
+      fromAvatar: currentUserData.avatar || "",
+      status: "pending", createdAt: serverTimestamp()
     });
-    currentUserData.friends = [...(currentUserData.friends || []), friendUid];
     msg.style.color = "#4ade80";
-    msg.textContent = "✓ Друг добавлен";
+    msg.textContent = "✓ Заявка отправлена — ждём подтверждения";
     $("friendLogin").value = "";
-    subscribeToFriends();
-  } catch (e) {
-    logErr("addFriend", e);
-    msg.style.color = "#ff9ba8";
-    msg.textContent = humanErr(e, "Ошибка добавления");
-  }
+  } catch (e) { logErr("addFriend", e); msg.style.color = "#ff9ba8"; msg.textContent = humanErr(e, "Ошибка"); }
 }
 
+function subscribeToRequests() {
+  if (unsubscribeRequests) unsubscribeRequests();
+  if (!currentUser) return;
+  const q = query(collection(db, "friend_requests"), where("to", "==", currentUser.uid), where("status", "==", "pending"));
+  unsubscribeRequests = onSnapshot(q,
+    (snap) => {
+      const list = $("requestsList");
+      const section = $("requestsSection");
+      const badge = $("reqBadge");
+      list.innerHTML = "";
+      const count = snap.size;
+      badge.textContent = count;
+      badge.classList.toggle("visible", count > 0);
+      if (!count) { section.style.display = "none"; return; }
+      section.style.display = "block";
+      snap.forEach(d => {
+        const data = d.data();
+        const item = document.createElement("div");
+        item.className = "friend-item";
+        item.innerHTML = `
+          <img src="${data.fromAvatar || DEFAULT_AVATAR(data.from)}" alt="" />
+          <div style="flex:1;min-width:0">
+            <div class="name">${escapeHtml(data.fromDisplayName || "Без имени")}</div>
+            <div class="status">@${escapeHtml(data.fromUsername || "—")} · хочет добавить</div>
+          </div>
+          <div class="actions">
+            <button class="btn-accept" data-id="${d.id}">✓</button>
+            <button class="btn-decline" data-id="${d.id}">✕</button>
+          </div>`;
+        item.querySelector(".btn-accept").onclick = () => acceptFriendRequest(d.id);
+        item.querySelector(".btn-decline").onclick = () => declineFriendRequest(d.id);
+        list.appendChild(item);
+      });
+    },
+    (err) => logErr("subscribeRequests", err)
+  );
+}
+
+async function acceptFriendRequest(reqId) {
+  try {
+    const reqSnap = await getDoc(doc(db, "friend_requests", reqId));
+    if (!reqSnap.exists()) return;
+    const req = reqSnap.data();
+    if (req.status !== "pending") return;
+    await updateDoc(doc(db, "friend_requests", reqId), { status: "accepted", acceptedAt: serverTimestamp() });
+    await updateDoc(doc(db, "users", req.from), { friends: arrayUnion(req.to) });
+    await updateDoc(doc(db, "users", req.to), { friends: arrayUnion(req.from) });
+    if (req.to === currentUser.uid) {
+      currentUserData.friends = [...(currentUserData.friends || []), req.from];
+      subscribeToFriends();
+    }
+    showToast("✓ Заявка принята");
+  } catch (e) { logErr("acceptRequest", e); showToast(humanErr(e, "Ошибка")); }
+}
+
+async function declineFriendRequest(reqId) {
+  try {
+    await updateDoc(doc(db, "friend_requests", reqId), { status: "declined", declinedAt: serverTimestamp() });
+    showToast("Заявка отклонена");
+  } catch (e) { logErr("declineRequest", e); }
+}
+
+/* ========== ДРУЗЬЯ НА КАРТЕ ========== */
 function subscribeToFriends() {
   if (unsubscribeFriends) { unsubscribeFriends(); unsubscribeFriends = null; }
   friendsMarkers = {};
   friendsLayer.clearLayers();
   $("friendsList").innerHTML = "";
-
   const friends = currentUserData.friends || [];
   if (!friends.length) {
     $("friendsList").innerHTML = `<div class="empty-note">Пока нет друзей<br>Добавьте по логину</div>`;
     return;
   }
-
   const chunks = [];
   for (let i = 0; i < friends.length; i += 10) chunks.push(friends.slice(i, i + 10));
-
   const unsubs = chunks.map(chunk => {
     const q = query(collection(db, "users"), where("__name__", "in", chunk));
     return onSnapshot(q,
-      (snap) => { snap.forEach(docSnap => renderFriend(docSnap.id, docSnap.data())); },
-      (err) => { logErr("subscribeFriends", err); }
+      (snap) => snap.forEach(d => renderFriend(d.id, d.data())),
+      (err) => logErr("subscribeFriends", err)
     );
   });
-
   unsubscribeFriends = () => unsubs.forEach(u => u());
 }
 
@@ -1512,7 +950,7 @@ function renderFriend(uid, data) {
     item.id = "friend_" + uid;
     item.innerHTML = `
       <img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" />
-      <div>
+      <div style="flex:1;min-width:0">
         <div class="name">${escapeHtml(data.displayName || "Без имени")}</div>
         <div class="status" id="status_${uid}"></div>
       </div>`;
@@ -1520,11 +958,10 @@ function renderFriend(uid, data) {
       if (data.location) {
         if (window.innerWidth <= 768) {
           $("panel").classList.remove("open");
-          document.querySelectorAll(".nav-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.nav === "map");
-          });
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === "map"));
         }
         map.setView([data.location.lat, data.location.lng], 16);
+        askStartRoute(data.location.lat, data.location.lng, `${data.displayName || "Друг"} (@${data.username || ""})`);
       }
     };
     $("friendsList").appendChild(item);
@@ -1532,42 +969,266 @@ function renderFriend(uid, data) {
     item.querySelector("img").src = data.avatar || DEFAULT_AVATAR(uid);
     item.querySelector(".name").textContent = data.displayName || "Без имени";
   }
-
-  const statusEl = $("status_" + uid);
-  if (statusEl) {
-    statusEl.textContent = data.location
-      ? "@" + (data.username || "—") + " · на карте"
-      : "@" + (data.username || "—") + " · нет геолокации";
-    statusEl.className = "status" + (data.location ? " online" : "");
+  const st = $("status_" + uid);
+  if (st) {
+    st.textContent = data.location ? "@" + (data.username || "—") + " · на карте" : "@" + (data.username || "—") + " · нет геолокации";
+    st.className = "status" + (data.location ? " online" : "");
   }
-
   if (data.location) {
     const icon = L.divIcon({
-      html: `<div class="friend-marker">
-               <div class="ring"></div>
-               <div class="inner"><img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" /></div>
-             </div>`,
-      className: "",
-      iconSize: [44, 54],
-      iconAnchor: [22, 44]
+      html: `<div class="friend-marker"><div class="ring"></div><div class="inner"><img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" /></div></div>`,
+      className: "", iconSize: [44, 54], iconAnchor: [22, 44]
     });
-
-    if (friendsMarkers[uid]) {
-      friendsMarkers[uid].setLatLng([data.location.lat, data.location.lng]);
-      friendsMarkers[uid].setIcon(icon);
-    } else {
-      const marker = L.marker([data.location.lat, data.location.lng], { icon })
+    if (friendsMarkers[uid]) { friendsMarkers[uid].setLatLng([data.location.lat, data.location.lng]); friendsMarkers[uid].setIcon(icon); }
+    else {
+      friendsMarkers[uid] = L.marker([data.location.lat, data.location.lng], { icon })
         .bindPopup(`<b>${escapeHtml(data.displayName || "Друг")}</b><br>@${escapeHtml(data.username || "")}`)
         .addTo(friendsLayer);
-      friendsMarkers[uid] = marker;
     }
   }
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
+/* ========== МОДАЛКА ПОДТВЕРЖДЕНИЯ ========== */
+let confirmCallback = null;
+function setupConfirmModal() {
+  $("confirmNo").onclick = () => { $("confirmModal").classList.remove("visible"); confirmCallback = null; };
+  $("confirmYes").onclick = () => {
+    const cb = confirmCallback;
+    $("confirmModal").classList.remove("visible");
+    confirmCallback = null;
+    if (cb) cb();
+  };
+}
+function showConfirm(title, text, onYes) {
+  $("confirmTitle").textContent = title;
+  $("confirmText").textContent = text;
+  confirmCallback = onYes;
+  $("confirmModal").classList.add("visible");
+}
+function askStartRoute(lat, lng, addressName) {
+  showConfirm("Начать маршрут?", addressName, () => {
+    if (!lastMeLocation) { showToast("Сначала определите своё местоположение"); return; }
+    startRoute(lastMeLocation.lat, lastMeLocation.lng, lat, lng);
+  });
+}
+
+/* ========== МАРШРУТ ========== */
+function startRoute(fromLat, fromLng, toLat, toLng) {
+  stopRoute();
+  if (!map) return;
+
+  routingControl = L.Routing.control({
+    waypoints: [L.latLng(fromLat, fromLng), L.latLng(toLat, toLng)],
+    router: L.Routing.osrmv1({
+      serviceUrl: "https://router.project-osrm.org/route/v1",
+      profile: "driving"
+    }),
+    lineOptions: {
+      styles: [
+        { color: "#6ea8ff", opacity: 0.9, weight: 6 },
+        { color: "#9b7bff", opacity: 0.45, weight: 11 }
+      ],
+      extendToWaypoints: true,
+      missingRouteTolerance: 10
+    },
+    show: false, // свою панель рисуем
+    addWaypoints: false,
+    routeWhileDragging: false,
+    fitSelectedRoutes: true,
+    showAlternatives: false,
+    createMarker: (i, wp) => {
+      if (i === 0) return L.marker(wp.latLng, { icon: L.divIcon({ html: `<div class="me-marker"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] }) });
+      return L.marker(wp.latLng, { icon: L.divIcon({ html: `<div style="width:28px;height:28px;border-radius:50%;background:var(--grad-accent);border:3px solid #fff;box-shadow:0 4px 14px rgba(110,168,255,.6)"></div>`, className: "", iconSize: [28, 28], iconAnchor: [14, 14] }) });
+    }
+  }).addTo(map);
+
+  routingControl.on("routingerror", (e) => {
+    console.error("[MMaps] routing error:", e);
+    showToast("Не удалось построить маршрут");
+  });
+
+  routingControl.on("routesfound", (e) => {
+    const route = e.routes[0];
+    if (!route) return;
+    const dist = (route.summary.totalDistance / 1000).toFixed(1);
+    const time = Math.round(route.summary.totalTime / 60);
+    $("routeSummary").innerHTML = `Маршрут: <span>${dist} км</span> · <span>${time} мин</span>`;
+    renderRouteSteps(route);
+    $("routePanel").classList.add("visible");
+    loadRoutePOI(route);
+  });
+}
+
+function renderRouteSteps(route) {
+  const box = $("routeSteps");
+  box.innerHTML = "";
+  const steps = route.instructions || [];
+  steps.forEach((step, i) => {
+    const icon = maneuverIcon(step.type, step.modifier);
+    const dist = step.distance >= 1000 ? (step.distance / 1000).toFixed(1) + " км" : Math.round(step.distance) + " м";
+    const div = document.createElement("div");
+    div.className = "route-step";
+    div.innerHTML = `
+      <div class="icon">${icon}</div>
+      <div class="txt">${escapeHtml(step.text || "")}</div>
+      <div class="dist">${dist}</div>`;
+    box.appendChild(div);
+  });
+}
+
+function maneuverIcon(type, modifier) {
+  if (type === "depart") return "🚗";
+  if (type === "arrive") return "🏁";
+  if (type === "roundabout" || type === "rotary") return "🔄";
+  if (type === "merge") return "⤴";
+  if (type === "fork") return "⑂";
+  if (type === "turn") {
+    if (modifier?.includes("left")) return "↰";
+    if (modifier?.includes("right")) return "↱";
+    return "↱";
+  }
+  if (type === "new name" || type === "continue") return "↑";
+  return "↑";
+}
+
+/* ========== СВЕТОФОРЫ И КАМЕРЫ (Overpass) ========== */
+async function loadRoutePOI(route) {
+  if (routePOILayer) { map.removeLayer(routePOILayer); routePOILayer = null; }
+  routePOILayer = L.layerGroup().addTo(map);
+
+  const coords = route.coordinates;
+  if (!coords?.length) return;
+  const lats = coords.map(c => c.lat), lngs = coords.map(c => c.lng);
+  const bbox = `${Math.min(...lats)},${Math.min(...lngs)},${Math.max(...lats)},${Math.max(...lngs)}`;
+
+  const query = `
+    [out:json][timeout:25];
+    (
+      node["highway"="traffic_signals"](${bbox});
+      node["highway"="speed_camera"](${bbox});
+      node["enforcement"="speed_camera"](${bbox});
+    );
+    out body;
+  `;
+  try {
+    const res = await fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST",
+      body: "data=" + encodeURIComponent(query),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" }
+    });
+    const data = await res.json();
+    data.elements.forEach(el => {
+      const isCamera = el.tags?.enforcement === "speed_camera" || el.tags?.highway === "speed_camera";
+      const icon = L.divIcon({
+        html: `<div class="poi-marker ${isCamera ? "poi-camera" : "poi-signal"}">${isCamera ? "📷" : "🚦"}</div>`,
+        className: "", iconSize: [22, 22], iconAnchor: [11, 11]
+      });
+      L.marker([el.lat, el.lon], { icon })
+        .bindPopup(isCamera ? "📷 Камера" : "🚦 Светофор")
+        .addTo(routePOILayer);
+    });
+    console.log("[MMaps] POI найдено:", data.elements.length);
+  } catch (e) { console.warn("[MMaps] Overpass error:", e); }
+}
+
+function stopRoute() {
+  if (routingControl) { map.removeControl(routingControl); routingControl = null; }
+  if (routePOILayer) { map.removeLayer(routePOILayer); routePOILayer = null; }
+  $("routePanel").classList.remove("visible");
+}
+
+/* ========== АВАТАРКА ========== */
+async function handleAvatarChange(e) {
+  if (avatarUploading) return;
+  const file = e.target.files?.[0]; e.target.value = "";
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { showToast("Это не изображение"); return; }
+  if (file.size > AVATAR_MAX_BYTES) { showToast(`Файл больше ${Math.round(AVATAR_MAX_BYTES/1024)} КБ`); return; }
+  if (!auth.currentUser) { showToast("Сессия истекла"); return; }
+  avatarUploading = true; setAvatarUploading(true);
+  try {
+    const dataUrl = await resizeImage(file, AVATAR_SIZE, 0.8);
+    await updateDoc(doc(db, "users", currentUser.uid), { avatar: dataUrl });
+    currentUserData.avatar = dataUrl;
+    $("myAvatar").src = dataUrl;
+    $("avatarDeleteBtn").style.display = "flex";
+    showToast("✓ Аватар обновлён");
+  } catch (err) { logErr("avatar", err); showToast(humanErr(err, "Не удалось сохранить")); }
+  finally { avatarUploading = false; setAvatarUploading(false); }
+}
+async function handleAvatarDelete() {
+  if (avatarUploading || !auth.currentUser) return;
+  const def = DEFAULT_AVATAR(currentUserData.username || currentUser.uid);
+  avatarUploading = true; setAvatarUploading(true);
+  try {
+    await updateDoc(doc(db, "users", currentUser.uid), { avatar: def });
+    currentUserData.avatar = def; $("myAvatar").src = def;
+    $("avatarDeleteBtn").style.display = "none";
+    showToast("Аватар удалён");
+  } catch (err) { logErr("avatarDelete", err); }
+  finally { avatarUploading = false; setAvatarUploading(false); }
+}
+function setAvatarUploading(v) {
+  $("avatarWrap").classList.toggle("uploading", v);
+  $("avatarPickBtn").disabled = v; $("avatarDeleteBtn").disabled = v;
+}
+function resizeImage(file, size, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("Не удалось прочитать изображение"));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("Ошибка чтения"));
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ========== НАВИГАЦИЯ ========== */
+function handleNav(nav) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
+  if (nav === "map") $("panel").classList.remove("open");
+  else if (nav === "friends") {
+    $("panel").classList.add("open");
+    setTimeout(() => $("friendsList")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+  } else if (nav === "profile") {
+    $("panel").classList.add("open");
+    setTimeout(() => document.querySelector(".profile")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+  }
+}
+document.addEventListener("click", (e) => {
+  if (window.innerWidth > 768) return;
+  const panel = $("panel");
+  if (panel.classList.contains("open") && !e.target.closest("#panel") && !e.target.closest("#menuBtn")) {
+    panel.classList.remove("open");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === "map"));
+  }
+});
+function setupSheetSwipe() {
+  const panel = $("panel"), handle = panel.querySelector(".sheet-handle");
+  let startY = 0, currentY = 0, dragging = false;
+  const onStart = (y) => { if (window.innerWidth > 768) return; startY = y; dragging = true; panel.style.transition = "none"; };
+  const onMove = (y) => { if (!dragging) return; currentY = y; panel.style.transform = `translateY(${Math.max(0, currentY - startY)}px)`; };
+  const onEnd = () => {
+    if (!dragging) return; dragging = false; panel.style.transition = "";
+    if (currentY - startY > 120) { panel.classList.remove("open"); document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === "map")); }
+    panel.style.transform = "";
+  };
+  handle?.addEventListener("touchstart", (e) => { e.preventDefault(); onStart(e.touches[0].clientY); }, { passive: false });
+  handle?.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
+  handle?.addEventListener("touchend", onEnd);
+  panel.addEventListener("touchstart", (e) => { if (window.innerWidth > 768) return; if (panel.scrollTop === 0) onStart(e.touches[0].clientY); }, { passive: true });
+  panel.addEventListener("touchmove", (e) => { if (dragging) { const d = e.touches[0].clientY - startY; if (d > 10) panel.style.transform = `translateY(${Math.max(0, d)}px)`; } }, { passive: true });
+  panel.addEventListener("touchend", onEnd);
 }
 </script>
 </body>
