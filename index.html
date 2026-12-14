@@ -2,7 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e14" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>MMaps — Навигатор</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +31,6 @@
     --ok: #4ade80;
 
     --grad-accent: linear-gradient(135deg, #6ea8ff 0%, #9b7bff 100%);
-    --grad-warm: linear-gradient(135deg, #ff8a5c 0%, #ff5c8a 100%);
     --grad-glass: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 100%);
 
     --radius-lg: 20px;
@@ -37,11 +39,14 @@
 
     --shadow-lg: 0 24px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.03) inset;
     --shadow-md: 0 10px 30px rgba(0,0,0,.45);
-    --shadow-glow: 0 0 32px rgba(110, 168, 255, .35);
+
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --nav-h: 68px;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overscroll-behavior: none; }
   body {
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     background: var(--bg-0);
@@ -49,6 +54,7 @@
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv11", "ss01";
+    user-select: none;
   }
 
   /* ============ AUTH ============ */
@@ -60,6 +66,8 @@
                 radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%),
                 #0a0e14;
     padding: 20px;
+    padding-top: calc(20px + var(--safe-top));
+    padding-bottom: calc(20px + var(--safe-bottom));
   }
   #authScreen::before,
   #authScreen::after {
@@ -97,6 +105,7 @@
     padding: 34px 30px 30px;
     box-shadow: var(--shadow-lg);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     animation: rise .45s cubic-bezier(.2,.8,.2,1);
   }
   @keyframes rise {
@@ -115,9 +124,7 @@
     color: #0a0e14; font-weight: 800; font-size: 22px;
     box-shadow: 0 8px 26px rgba(110,168,255,.5), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .logo-text {
-    font-size: 24px; font-weight: 800; letter-spacing: -.02em;
-  }
+  .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
   .logo-text span {
     background: var(--grad-accent);
     -webkit-background-clip: text; background-clip: text;
@@ -131,12 +138,11 @@
     border: 1px solid var(--line);
   }
   .tab {
-    flex: 1; padding: 10px; text-align: center; cursor: pointer;
+    flex: 1; padding: 12px; text-align: center; cursor: pointer;
     font-size: 13px; font-weight: 600; color: var(--text-dim);
     border-radius: 10px; transition: all .2s ease;
     user-select: none;
   }
-  .tab:hover { color: var(--text); }
   .tab.active {
     background: var(--grad-accent);
     color: #0a0e14;
@@ -145,12 +151,12 @@
 
   .field { position: relative; margin-bottom: 14px; }
   .field input {
-    width: 100%; padding: 14px 16px;
+    width: 100%; padding: 16px;
     background: rgba(10,14,20,.55);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 12px;
-    font-size: 14px; font-family: inherit; outline: none;
+    font-size: 16px; font-family: inherit; outline: none;
     transition: border-color .18s, box-shadow .18s, background .18s;
   }
   .field input::placeholder { color: var(--text-mute); }
@@ -159,42 +165,40 @@
     box-shadow: 0 0 0 4px rgba(110,168,255,.14);
     background: rgba(10,14,20,.78);
   }
-  .hint {
-    font-size: 11px; color: var(--text-mute);
-    margin: -8px 0 14px 4px; line-height: 1.4;
-  }
+  .hint { font-size: 11px; color: var(--text-mute); margin: -8px 0 14px 4px; line-height: 1.4; }
 
   .btn-primary {
-    width: 100%; padding: 14px; border: none; cursor: pointer;
+    width: 100%; padding: 16px; border: none; cursor: pointer;
     background: var(--grad-accent);
-    color: #0a0e14; font-weight: 700; font-size: 15px;
-    border-radius: 12px; transition: transform .08s, box-shadow .2s, filter .15s;
+    color: #0a0e14; font-weight: 700; font-size: 16px; font-family: inherit;
+    border-radius: 12px;
     box-shadow: 0 8px 26px rgba(110,168,255,.4);
     margin-top: 6px;
-    letter-spacing: -.01em;
+    transition: transform .08s, filter .15s;
   }
-  .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 10px 32px rgba(110,168,255,.55); }
   .btn-primary:active { transform: translateY(1px); }
-  .btn-primary:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
 
   .err {
     min-height: 20px; margin-bottom: 10px;
     color: #ff9ba8; font-size: 13px; text-align: center;
     line-height: 1.4; word-break: break-word;
-    padding: 0 4px;
   }
 
   /* ============ APP ============ */
-  #app { display: none; height: 100vh; position: relative; }
+  #app { display: none; height: 100vh; height: 100dvh; position: relative; }
   #map {
     position: absolute; inset: 0;
     filter: saturate(.85) brightness(.94) contrast(1.04);
   }
 
-  /* Topbar */
+  /* ============ TOPBAR ============ */
   #topbar {
-    position: absolute; top: 16px; left: 16px; right: 16px; z-index: 1000;
-    display: flex; gap: 10px;
+    position: absolute;
+    top: calc(12px + var(--safe-top));
+    left: 12px; right: 12px;
+    z-index: 1000;
+    display: flex; gap: 8px;
     animation: slideDown .35s cubic-bezier(.2,.8,.2,1);
   }
   @keyframes slideDown {
@@ -204,7 +208,7 @@
 
   .search-wrap { flex: 1; position: relative; }
   #searchInput {
-    width: 100%; padding: 14px 48px 14px 18px;
+    width: 100%; padding: 14px 88px 14px 16px;
     background: var(--glass);
     color: var(--text);
     border: 1px solid var(--line-hi);
@@ -219,20 +223,27 @@
   #searchInput:focus {
     border-color: var(--accent-1);
     box-shadow: 0 0 0 4px rgba(110,168,255,.14), var(--shadow-md);
-    background: var(--glass-hi);
   }
-  #searchBtn {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    width: 38px; height: 38px; border-radius: 10px; border: none;
-    background: var(--grad-accent);
-    color: #0a0e14; cursor: pointer; font-size: 16px;
+  #clearBtn, #searchBtn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    border: none; cursor: pointer;
     display: grid; place-items: center;
-    transition: filter .15s, transform .08s;
+  }
+  #clearBtn {
+    right: 54px; width: 32px; height: 32px; border-radius: 8px;
+    background: transparent; color: var(--text-mute); font-size: 16px;
+    display: none;
+  }
+  #clearBtn.visible { display: grid; }
+  #searchBtn {
+    right: 6px; width: 42px; height: 42px; border-radius: 10px;
+    background: var(--grad-accent);
+    color: #0a0e14; font-size: 16px;
     box-shadow: 0 4px 14px rgba(110,168,255,.4);
   }
-  #searchBtn:hover { filter: brightness(1.08); }
-  #searchBtn:active { transform: translateY(-50%) scale(.96); }
+  #searchBtn:active { transform: translateY(-50%) scale(.95); }
 
+  /* Desktop-only menu button */
   #menuBtn {
     width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line-hi);
     background: var(--glass); color: var(--text); cursor: pointer;
@@ -243,19 +254,17 @@
     -webkit-backdrop-filter: blur(20px);
     transition: background .15s, border-color .15s, transform .08s;
   }
-  #menuBtn:hover {
-    background: var(--glass-hi);
-    border-color: var(--accent-1);
-    box-shadow: 0 8px 24px rgba(110,168,255,.28), var(--shadow-md);
-  }
-  #menuBtn:active { transform: scale(.96); }
+  #menuBtn:hover { background: var(--glass-hi); border-color: var(--accent-1); }
 
-  /* Search results */
+  /* ============ SEARCH RESULTS ============ */
   #results {
-    position: absolute; top: 78px; left: 16px; right: 16px; z-index: 1000;
+    position: absolute;
+    top: calc(74px + var(--safe-top));
+    left: 12px; right: 12px;
+    z-index: 1000;
     background: var(--glass-hi);
     border: 1px solid var(--line-hi);
-    border-radius: 14px; max-height: 320px; overflow-y: auto;
+    border-radius: 14px; max-height: 340px; overflow-y: auto;
     box-shadow: var(--shadow-lg);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
@@ -263,33 +272,59 @@
     animation: rise .22s cubic-bezier(.2,.8,.2,1);
   }
   #results .item {
-    padding: 14px 18px; cursor: pointer; font-size: 13px;
+    padding: 14px 18px; cursor: pointer; font-size: 14px;
     border-bottom: 1px solid var(--line);
-    transition: background .12s;
     line-height: 1.4;
   }
   #results .item:last-child { border-bottom: none; }
-  #results .item:hover { background: rgba(110,168,255,.1); }
+  #results .item:active { background: rgba(110,168,255,.15); }
 
-  /* Side panel */
+  /* ============ CENTER BUTTON (mobile) ============ */
+  #centerBtn {
+    position: absolute; right: 14px;
+    bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
+    z-index: 999;
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--glass-hi); color: var(--accent-1);
+    border: 1px solid var(--line-hi);
+    font-size: 20px;
+    display: none; place-items: center;
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    cursor: pointer;
+    transition: transform .08s;
+  }
+  #centerBtn:active { transform: scale(.92); }
+
+  /* ============ SIDE PANEL (desktop) / BOTTOM SHEET (mobile) ============ */
   #panel {
-    position: absolute; top: 0; right: -400px; width: 380px; height: 100%;
+    position: absolute;
     background: linear-gradient(180deg, rgba(26,33,44,.96) 0%, rgba(17,22,31,.98) 100%);
-    border-left: 1px solid var(--line-hi);
+    border: 1px solid var(--line-hi);
     z-index: 2000;
-    padding: 24px 22px; overflow-y: auto;
-    transition: right .32s cubic-bezier(.4,0,.2,1);
-    box-shadow: -12px 0 50px rgba(0,0,0,.7);
+    overflow-y: auto;
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
+
+    /* Desktop: side panel */
+    top: 0; right: -400px; width: 380px; height: 100%;
+    border-left: 1px solid var(--line-hi);
+    padding: 24px 22px;
+    transition: right .32s cubic-bezier(.4,0,.2,1);
+    box-shadow: -12px 0 50px rgba(0,0,0,.7);
   }
   #panel.open { right: 0; }
   #panel::-webkit-scrollbar { width: 8px; }
-  #panel::-webkit-scrollbar-thumb {
-    background: rgba(110,168,255,.3); border-radius: 4px;
-  }
-  #panel::-webkit-scrollbar-thumb:hover { background: rgba(110,168,255,.5); }
+  #panel::-webkit-scrollbar-thumb { background: rgba(110,168,255,.3); border-radius: 4px; }
   #panel::-webkit-scrollbar-track { background: transparent; }
+
+  .sheet-handle {
+    display: none;
+    width: 44px; height: 5px; border-radius: 3px;
+    background: var(--line-hi);
+    margin: 0 auto 16px;
+  }
 
   .close {
     position: absolute; top: 18px; right: 18px;
@@ -300,11 +335,7 @@
     display: grid; place-items: center;
     transition: all .15s;
   }
-  .close:hover {
-    color: var(--text);
-    background: rgba(10,14,20,.9);
-    border-color: var(--accent-1);
-  }
+  .close:hover { color: var(--text); border-color: var(--accent-1); }
 
   .section { margin-bottom: 26px; }
   .section-title {
@@ -324,16 +355,12 @@
     background: var(--grad-glass);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    backdrop-filter: blur(12px);
   }
-  .profile-avatar-wrap { position: relative; }
   .profile img {
     width: 68px; height: 68px; border-radius: 50%;
     object-fit: cover; background: var(--bg-2);
-    border: 2px solid transparent;
-    background-clip: padding-box;
     box-shadow: 0 0 0 2px var(--accent-1), 0 8px 20px rgba(110,168,255,.35);
-    display: block;
+    display: block; flex-shrink: 0;
   }
   .profile .info { flex: 1; min-width: 0; }
   .profile .info b {
@@ -341,35 +368,27 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     font-weight: 700;
   }
-  .profile .info span {
-    font-size: 12px; color: var(--accent-1);
-    font-weight: 500;
-  }
+  .profile .info span { font-size: 12px; color: var(--accent-1); font-weight: 500; }
   .avatar-upload {
     display: inline-block; margin-top: 8px;
     font-size: 12px; color: var(--text-dim);
-    cursor: pointer; text-decoration: none;
-    padding: 4px 10px;
+    cursor: pointer; padding: 5px 10px;
     background: rgba(10,14,20,.5);
     border: 1px solid var(--line);
     border-radius: 8px;
     transition: all .15s;
   }
-  .avatar-upload:hover {
-    color: var(--text);
-    border-color: var(--accent-1);
-    background: rgba(110,168,255,.1);
-  }
+  .avatar-upload:active { color: var(--text); border-color: var(--accent-1); }
   .avatar-upload input { display: none; }
 
   .friend-add { display: flex; gap: 8px; }
   .friend-add input {
-    flex: 1; padding: 12px 14px;
+    flex: 1; padding: 14px 16px;
     background: rgba(10,14,20,.55);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 11px;
-    font-size: 13px; font-family: inherit; outline: none;
+    font-size: 15px; font-family: inherit; outline: none;
     transition: border-color .15s, box-shadow .15s;
   }
   .friend-add input::placeholder { color: var(--text-mute); }
@@ -378,20 +397,19 @@
     box-shadow: 0 0 0 4px rgba(110,168,255,.14);
   }
   .friend-add button {
-    width: 46px; height: 46px; padding: 0;
+    width: 50px; height: 50px; padding: 0;
     border: none; border-radius: 11px;
     background: var(--grad-accent);
-    color: #0a0e14; font-weight: 800; font-size: 20px;
-    cursor: pointer; transition: filter .15s, transform .08s;
+    color: #0a0e14; font-weight: 800; font-size: 22px;
+    cursor: pointer;
     box-shadow: 0 6px 18px rgba(110,168,255,.4);
     display: grid; place-items: center;
+    transition: transform .08s;
   }
-  .friend-add button:hover { filter: brightness(1.08); }
   .friend-add button:active { transform: scale(.95); }
   #addMsg {
     font-size: 12px; margin-top: 10px; min-height: 18px;
-    line-height: 1.4; word-break: break-word;
-    padding: 0 2px;
+    line-height: 1.4; word-break: break-word; padding: 0 2px;
   }
 
   .friend-item {
@@ -402,73 +420,101 @@
     border-radius: var(--radius-md);
     cursor: pointer;
     transition: all .18s;
-    backdrop-filter: blur(10px);
   }
-  .friend-item:hover {
-    background: rgba(110,168,255,.08);
+  .friend-item:active {
+    background: rgba(110,168,255,.12);
     border-color: var(--accent-1);
-    transform: translateX(-3px);
-    box-shadow: 0 6px 20px rgba(110,168,255,.2);
+    transform: scale(.99);
   }
   .friend-item img {
-    width: 42px; height: 42px; border-radius: 50%;
+    width: 46px; height: 46px; border-radius: 50%;
     object-fit: cover; background: var(--bg-2);
     border: 2px solid var(--line-hi);
     flex-shrink: 0;
   }
-  .friend-item:hover img { border-color: var(--accent-1); }
   .friend-item .name {
-    font-size: 14px; color: var(--text); font-weight: 600;
+    font-size: 15px; color: var(--text); font-weight: 600;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .friend-item .status {
-    font-size: 11px; color: var(--text-dim); margin-top: 3px;
-  }
+  .friend-item .status { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
   .friend-item .status.online { color: var(--accent-3); }
 
   .empty-note {
     font-size: 13px; color: var(--text-mute);
-    padding: 14px 4px; text-align: center;
+    padding: 18px 4px; text-align: center;
     border: 1px dashed var(--line-hi);
     border-radius: var(--radius-md);
     background: rgba(10,14,20,.3);
+    line-height: 1.6;
   }
 
   #logoutBtn {
-    width: 100%; padding: 13px;
+    width: 100%; padding: 14px;
     border: 1px solid rgba(255,107,122,.35);
     border-radius: 12px;
     background: linear-gradient(180deg, rgba(255,107,122,.15) 0%, rgba(255,107,122,.08) 100%);
-    color: #ff8b96; font-weight: 700; font-size: 14px;
-    cursor: pointer; transition: all .15s;
+    color: #ff8b96; font-weight: 700; font-size: 15px; font-family: inherit;
+    cursor: pointer;
+    transition: all .15s;
   }
-  #logoutBtn:hover {
+  #logoutBtn:active {
     background: linear-gradient(180deg, rgba(255,107,122,.25) 0%, rgba(255,107,122,.15) 100%);
-    border-color: rgba(255,107,122,.6);
-    color: #ff9ba8;
   }
 
-  /* Map markers */
+  /* ============ BOTTOM NAV (mobile) ============ */
+  #bottomNav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: calc(var(--nav-h) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: linear-gradient(180deg, rgba(17,22,31,.95) 0%, rgba(10,14,20,.98) 100%);
+    border-top: 1px solid var(--line-hi);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    z-index: 1500;
+    display: none;
+  }
+  .nav-inner {
+    display: flex; height: var(--nav-h);
+    align-items: stretch;
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-mute);
+    font-size: 11px; font-weight: 600; font-family: inherit;
+    transition: color .15s;
+    padding: 8px 4px;
+  }
+  .nav-btn svg {
+    width: 24px; height: 24px;
+    stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .nav-btn.active { color: var(--accent-1); }
+  .nav-btn.active svg { filter: drop-shadow(0 0 8px rgba(110,168,255,.6)); }
+  .nav-btn:active { background: rgba(110,168,255,.08); }
+
+  /* ============ MAP MARKERS ============ */
   .friend-marker { position: relative; }
   .friend-marker .ring {
     position: absolute; inset: -6px;
     border-radius: 50%;
     background: conic-gradient(from 0deg, #6ea8ff, #9b7bff, #38e2c8, #6ea8ff);
     animation: spin 4s linear infinite;
-    filter: blur(1px);
-    opacity: .8;
+    filter: blur(1px); opacity: .8;
   }
   .friend-marker .inner {
     position: relative; width: 44px; height: 44px;
-    border-radius: 50%;
-    background: var(--bg-1);
+    border-radius: 50%; background: var(--bg-1);
     display: grid; place-items: center;
     box-shadow: 0 6px 18px rgba(0,0,0,.6);
   }
   .friend-marker img {
     width: 38px; height: 38px; border-radius: 50%;
-    object-fit: cover; background: var(--bg-2);
-    display: block;
+    object-fit: cover; background: var(--bg-2); display: block;
   }
   .friend-marker::after {
     content: ""; position: absolute; left: 50%; bottom: -10px;
@@ -479,9 +525,7 @@
     border-top: 10px solid #6ea8ff;
     filter: drop-shadow(0 3px 6px rgba(110,168,255,.5));
   }
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   .me-marker {
     width: 22px; height: 22px;
@@ -497,7 +541,7 @@
     100% { box-shadow: 0 0 0 0 rgba(110,168,255,0), 0 0 24px rgba(110,168,255,.6); }
   }
 
-  /* Leaflet tweaks */
+  /* ============ LEAFLET TWEAKS ============ */
   .leaflet-control-zoom {
     border-radius: 12px !important;
     overflow: hidden;
@@ -509,24 +553,16 @@
     color: var(--text) !important;
     border-color: var(--line) !important;
     backdrop-filter: blur(20px);
-    transition: background .15s;
-  }
-  .leaflet-control-zoom a:hover {
-    background: var(--glass-hi) !important;
-    color: var(--accent-1) !important;
   }
   .leaflet-control-attribution {
     background: rgba(10,14,20,.75) !important;
     color: var(--text-mute) !important;
     backdrop-filter: blur(12px);
-    border-radius: 8px;
-    padding: 3px 8px;
-    font-size: 10px;
+    border-radius: 8px; padding: 3px 8px; font-size: 10px;
   }
   .leaflet-control-attribution a { color: var(--accent-1) !important; }
   .leaflet-popup-content-wrapper {
-    background: var(--glass-hi) !important;
-    color: var(--text) !important;
+    background: var(--glass-hi) !important; color: var(--text) !important;
     border: 1px solid var(--line-hi) !important;
     border-radius: 12px !important;
     box-shadow: var(--shadow-lg) !important;
@@ -539,10 +575,90 @@
   .leaflet-popup-content { font-family: inherit !important; font-size: 13px !important; }
   .leaflet-popup-close-button { color: var(--text-dim) !important; }
 
-  @media (max-width: 480px) {
-    .card { padding: 26px 22px; }
-    #panel { width: 100%; right: -100%; }
-    .logo-text { font-size: 20px; }
+  /* ============ MOBILE BREAKPOINT ============ */
+  @media (max-width: 768px) {
+    #menuBtn { display: none; }
+    #bottomNav { display: block; }
+    #centerBtn { display: grid; }
+
+    .leaflet-control-zoom {
+      bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)) !important;
+      left: 12px !important;
+    }
+    .leaflet-bottom.leaflet-left {
+      bottom: calc(var(--nav-h) + var(--safe-bottom));
+    }
+    .leaflet-control-attribution {
+      margin-bottom: calc(var(--nav-h) + var(--safe-bottom) + 4px) !important;
+      font-size: 9px;
+    }
+
+    /* Panel becomes bottom sheet */
+    #panel {
+      top: auto; left: 0; right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 82vh;
+      max-height: 82vh;
+      border-radius: 24px 24px 0 0;
+      border-left: none;
+      border-top: 1px solid var(--line-hi);
+      padding: 10px 18px calc(24px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform .32s cubic-bezier(.4,0,.2,1);
+      box-shadow: 0 -12px 50px rgba(0,0,0,.7);
+    }
+    #panel.open { right: 0; transform: translateY(0); }
+    .sheet-handle { display: block; }
+    .close { display: none; }
+
+    /* Backdrop overlay */
+    #panel.open::before {
+      content: "";
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: -1;
+      animation: fadeIn .25s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .section { margin-bottom: 22px; }
+    .section-title { font-size: 12px; }
+
+    /* Increase touch targets */
+    .friend-item { padding: 14px; }
+    .friend-item img { width: 50px; height: 50px; }
+    .friend-item .name { font-size: 16px; }
+    .friend-item .status { font-size: 13px; }
+
+    .tab { padding: 14px; font-size: 14px; }
+    .field input { padding: 16px 14px; }
+    .btn-primary { padding: 17px; }
+
+    #searchInput {
+      padding: 15px 88px 15px 16px;
+      font-size: 16px; /* prevents zoom on iOS */
+    }
+    #searchBtn { width: 46px; height: 46px; }
+    #searchInput { padding-right: 96px; }
+
+    #results {
+      top: calc(80px + var(--safe-top));
+      max-height: 50vh;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .card { padding: 28px 22px; }
+    .logo-text { font-size: 22px; }
+    #panel { height: 88vh; max-height: 88vh; }
+    .profile img { width: 60px; height: 60px; }
+    .profile .info b { font-size: 15px; }
+  }
+
+  /* Desktop: hide mobile-only UI */
+  @media (min-width: 769px) {
+    #bottomNav, #centerBtn, .sheet-handle { display: none !important; }
   }
 </style>
 </head>
@@ -564,7 +680,7 @@
     <div class="err" id="authErr"></div>
 
     <div class="field">
-      <input id="login" type="text" placeholder="Логин" autocomplete="username" />
+      <input id="login" type="text" placeholder="Логин" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
     </div>
     <div class="hint">a-z, 0-9, _ ; от 3 до 20 символов</div>
 
@@ -587,6 +703,7 @@
   <div id="topbar">
     <div class="search-wrap">
       <input id="searchInput" placeholder="Поиск улицы или адреса..." />
+      <button id="clearBtn" title="Очистить">✕</button>
       <button id="searchBtn" title="Найти">🔍</button>
     </div>
     <button id="menuBtn" title="Профиль и друзья">👤</button>
@@ -594,14 +711,15 @@
 
   <div id="results"></div>
 
+  <button id="centerBtn" title="Моё местоположение">◎</button>
+
   <div id="panel">
+    <div class="sheet-handle"></div>
     <button class="close" id="closePanel">×</button>
 
     <div class="section">
       <div class="profile">
-        <div class="profile-avatar-wrap">
-          <img id="myAvatar" src="https://api.dicebear.com/7.x/identicon/svg?seed=me" />
-        </div>
+        <img id="myAvatar" src="https://api.dicebear.com/7.x/identicon/svg?seed=me" />
         <div class="info">
           <b id="myName">—</b>
           <span id="myEmail">—</span>
@@ -616,7 +734,7 @@
     <div class="section">
       <div class="section-title">Добавить друга</div>
       <div class="friend-add">
-        <input id="friendLogin" placeholder="логин друга" />
+        <input id="friendLogin" placeholder="логин друга" autocapitalize="off" autocorrect="off" spellcheck="false" />
         <button id="addFriendBtn" title="Добавить">+</button>
       </div>
       <div id="addMsg"></div>
@@ -629,6 +747,24 @@
 
     <button id="logoutBtn">Выйти</button>
   </div>
+
+  <!-- ============ BOTTOM NAV (mobile) ============ -->
+  <nav id="bottomNav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-nav="map">
+        <svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z"/><path d="M9 3v15M15 6v15"/></svg>
+        <span>Карта</span>
+      </button>
+      <button class="nav-btn" data-nav="friends">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Друзья</span>
+      </button>
+      <button class="nav-btn" data-nav="profile">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+        <span>Профиль</span>
+      </button>
+    </div>
+  </nav>
 </div>
 
 <!-- ============ SCRIPTS ============ -->
@@ -679,6 +815,7 @@ let map, meMarker, friendsLayer;
 let friendsMarkers = {};
 let locationWatchId = null;
 let unsubscribeFriends = null;
+let lastMeLocation = null;
 
 /* ============================================================
    4. ЛОГГЕРЫ
@@ -692,7 +829,7 @@ function logErr(where, e) {
 function humanErr(e, fallback) {
   const code = e?.code || "";
   const map = {
-    "permission-denied":        "Нет доступа к базе. Проверьте правила Firestore (allow list).",
+    "permission-denied":        "Нет доступа к базе. Проверьте правила Firestore.",
     "unauthenticated":          "Сессия истекла. Войдите заново.",
     "auth/invalid-credential":  "Неверный логин или пароль.",
     "auth/email-already-in-use":"Этот логин уже занят.",
@@ -753,7 +890,6 @@ $("authBtn").onclick = async () => {
           $("authErr").textContent = humanErr(e, "Ошибка проверки логина");
           return;
         }
-        console.warn("Проверка уникальности недоступна (нет allow list). Продолжаем.");
       }
 
       const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -808,7 +944,10 @@ $("logoutBtn").onclick = () => signOut(auth);
    ============================================================ */
 function initApp() {
   if (!map) {
-    map = L.map("map", { zoomControl: true }).setView([55.751244, 37.618423], 13);
+    map = L.map("map", {
+      zoomControl: true,
+      attributionControl: true
+    }).setView([55.751244, 37.618423], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap"
@@ -823,13 +962,39 @@ function initApp() {
   startLocationTracking();
   subscribeToFriends();
 
+  // Desktop menu
   $("menuBtn").onclick = () => $("panel").classList.add("open");
   $("closePanel").onclick = () => $("panel").classList.remove("open");
+
+  // Search
   $("searchBtn").onclick = doSearch;
   $("searchInput").onkeydown = (e) => { if (e.key === "Enter") doSearch(); };
+  $("searchInput").oninput = (e) => {
+    $("clearBtn").classList.toggle("visible", e.target.value.length > 0);
+  };
+  $("clearBtn").onclick = () => {
+    $("searchInput").value = "";
+    $("clearBtn").classList.remove("visible");
+    $("results").style.display = "none";
+  };
+
+  // Avatar
   $("avatarInput").onchange = handleAvatarChange;
+
+  // Friend add
   $("addFriendBtn").onclick = handleAddFriend;
   $("friendLogin").onkeydown = (e) => { if (e.key === "Enter") handleAddFriend(); };
+
+  // Center button
+  $("centerBtn").onclick = centerOnMe;
+
+  // Bottom nav (mobile)
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.onclick = () => handleNav(btn.dataset.nav);
+  });
+
+  // Swipe to close sheet (mobile)
+  setupSheetSwipe();
 }
 
 function cleanupApp() {
@@ -841,17 +1006,128 @@ function cleanupApp() {
   friendsMarkers = {};
   if (friendsLayer) friendsLayer.clearLayers();
   if (meMarker) { map.removeLayer(meMarker); meMarker = null; }
+  lastMeLocation = null;
 }
 
 /* ============================================================
-   8. ГЕОЛОКАЦИЯ
+   8. BOTTOM NAV (mobile)
    ============================================================ */
+function handleNav(nav) {
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.nav === nav);
+  });
+
+  if (nav === "map") {
+    $("panel").classList.remove("open");
+  } else if (nav === "friends") {
+    $("panel").classList.add("open");
+    // scroll to friends section
+    setTimeout(() => {
+      const el = $("friendsList");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 250);
+  } else if (nav === "profile") {
+    $("panel").classList.add("open");
+    setTimeout(() => {
+      const el = document.querySelector(".profile");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 250);
+  }
+}
+
+// Close sheet when clicking backdrop (mobile)
+document.addEventListener("click", (e) => {
+  if (window.innerWidth > 768) return;
+  const panel = $("panel");
+  if (panel.classList.contains("open")) {
+    // click outside panel
+    if (!e.target.closest("#panel") && !e.target.closest("#menuBtn")) {
+      panel.classList.remove("open");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.nav === "map");
+      });
+    }
+  }
+});
+
+// Swipe-down to close bottom sheet
+function setupSheetSwipe() {
+  const panel = $("panel");
+  const handle = panel.querySelector(".sheet-handle");
+  let startY = 0, currentY = 0, dragging = false;
+
+  const onStart = (y) => {
+    if (window.innerWidth > 768) return;
+    startY = y;
+    dragging = true;
+    panel.style.transition = "none";
+  };
+  const onMove = (y) => {
+    if (!dragging) return;
+    currentY = y;
+    const delta = Math.max(0, currentY - startY);
+    panel.style.transform = `translateY(${delta}px)`;
+  };
+  const onEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    panel.style.transition = "";
+    const delta = currentY - startY;
+    if (delta > 120) {
+      panel.classList.remove("open");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.nav === "map");
+      });
+    }
+    panel.style.transform = "";
+  };
+
+  handle?.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    onStart(e.touches[0].clientY);
+  }, { passive: false });
+  handle?.addEventListener("touchmove", (e) => {
+    onMove(e.touches[0].clientY);
+  }, { passive: true });
+  handle?.addEventListener("touchend", onEnd);
+
+  // Also allow swipe down on the panel content when scrollTop = 0
+  panel.addEventListener("touchstart", (e) => {
+    if (window.innerWidth > 768) return;
+    if (panel.scrollTop === 0) onStart(e.touches[0].clientY);
+  }, { passive: true });
+  panel.addEventListener("touchmove", (e) => {
+    if (dragging) {
+      const delta = e.touches[0].clientY - startY;
+      if (delta > 0) {
+        const scrollDelta = Math.max(0, delta);
+        if (scrollDelta > 10) {
+          panel.style.transform = `translateY(${scrollDelta}px)`;
+        }
+      }
+    }
+  }, { passive: true });
+  panel.addEventListener("touchend", onEnd);
+}
+
+/* ============================================================
+   9. ГЕОЛОКАЦИЯ
+   ============================================================ */
+function centerOnMe() {
+  if (lastMeLocation) {
+    map.setView([lastMeLocation.lat, lastMeLocation.lng], 16);
+  } else {
+    alert("Местоположение ещё не определено. Разрешите доступ к геолокации.");
+  }
+}
+
 function startLocationTracking() {
   if (!navigator.geolocation) return;
 
   locationWatchId = navigator.geolocation.watchPosition(
     async (pos) => {
       const { latitude: lat, longitude: lng } = pos.coords;
+      lastMeLocation = { lat, lng };
 
       if (!meMarker) {
         const icon = L.divIcon({
@@ -878,7 +1154,7 @@ function startLocationTracking() {
 }
 
 /* ============================================================
-   9. ПОИСК ПО УЛИЦАМ
+   10. ПОИСК
    ============================================================ */
 let lastSearchAt = 0;
 
@@ -921,6 +1197,7 @@ function showSearchResults(list) {
       L.marker([lat, lng]).addTo(map).bindPopup(item.display_name).openPopup();
       box.style.display = "none";
       $("searchInput").value = item.display_name;
+      $("clearBtn").classList.add("visible");
     };
     box.appendChild(div);
   });
@@ -934,7 +1211,7 @@ document.addEventListener("click", (e) => {
 });
 
 /* ============================================================
-   10. АВАТАРКА
+   11. АВАТАРКА
    ============================================================ */
 async function handleAvatarChange(e) {
   const file = e.target.files[0];
@@ -982,7 +1259,7 @@ function resizeImage(file, size) {
 }
 
 /* ============================================================
-   11. ДРУЗЬЯ — ДОБАВЛЕНИЕ
+   12. ДРУЗЬЯ — ДОБАВЛЕНИЕ
    ============================================================ */
 async function handleAddFriend() {
   const login = $("friendLogin").value.trim().toLowerCase();
@@ -1036,7 +1313,7 @@ async function handleAddFriend() {
 }
 
 /* ============================================================
-   12. ДРУЗЬЯ НА КАРТЕ
+   13. ДРУЗЬЯ НА КАРТЕ
    ============================================================ */
 function subscribeToFriends() {
   if (unsubscribeFriends) { unsubscribeFriends(); unsubscribeFriends = null; }
@@ -1077,7 +1354,16 @@ function renderFriend(uid, data) {
         <div class="status" id="status_${uid}"></div>
       </div>`;
     item.onclick = () => {
-      if (data.location) map.setView([data.location.lat, data.location.lng], 16);
+      if (data.location) {
+        // close sheet on mobile
+        if (window.innerWidth <= 768) {
+          $("panel").classList.remove("open");
+          document.querySelectorAll(".nav-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.nav === "map");
+          });
+        }
+        map.setView([data.location.lat, data.location.lng], 16);
+      }
     };
     $("friendsList").appendChild(item);
   } else {
