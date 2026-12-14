@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -21,7 +21,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
+  /* ============ ТЕМЫ ============ */
+  :root, [data-theme="dark"] {
     --bg-0: #0a0e14; --bg-1: #11161f; --bg-2: #1a212c;
     --glass: rgba(26,33,44,.72); --glass-hi: rgba(38,48,62,.85);
     --line: rgba(120,140,170,.16); --line-hi: rgba(140,165,200,.32);
@@ -32,6 +33,23 @@
     --grad-glass: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.01) 100%);
     --shadow-lg: 0 24px 70px rgba(0,0,0,.6);
     --shadow-md: 0 10px 30px rgba(0,0,0,.45);
+    --tile-filter: saturate(.85) brightness(.94) contrast(1.04);
+    --map-tiles: url('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+  }
+  [data-theme="light"] {
+    --bg-0: #eef2f7; --bg-1: #ffffff; --bg-2: #e6ebf2;
+    --glass: rgba(255,255,255,.75); --glass-hi: rgba(255,255,255,.92);
+    --line: rgba(30,60,110,.12); --line-hi: rgba(30,60,110,.25);
+    --text: #0f1a2c; --text-dim: #4a5b78; --text-mute: #8a99b3;
+    --accent-1: #2a7be0; --accent-2: #6d4aff; --accent-3: #17a78a;
+    --ok: #16a34a; --danger: #e5484d;
+    --grad-accent: linear-gradient(135deg, #2a7be0 0%, #6d4aff 100%);
+    --grad-glass: linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.4) 100%);
+    --shadow-lg: 0 24px 70px rgba(20,40,80,.18);
+    --shadow-md: 0 10px 30px rgba(20,40,80,.12);
+    --tile-filter: saturate(1.05) brightness(1.02) contrast(.98);
+  }
+  :root {
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-top: env(safe-area-inset-top, 0px);
     --nav-h: 68px;
@@ -42,6 +60,7 @@
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     background: var(--bg-0); color: var(--text); overflow: hidden;
     -webkit-font-smoothing: antialiased; user-select: none;
+    transition: background .3s ease, color .3s ease;
   }
 
   /* SPLASH */
@@ -54,20 +73,13 @@
   }
   #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .splash-logo { display: flex; align-items: center; gap: 12px; animation: splashPulse 1.6s ease-in-out infinite; }
-  .splash-logo .logo-mark {
-    width: 56px; height: 56px; border-radius: 16px; background: var(--grad-accent);
-    display: grid; place-items: center; color: #0a0e14; font-weight: 800; font-size: 26px;
-    box-shadow: 0 10px 34px rgba(110,168,255,.55);
-  }
-  .splash-logo .logo-text { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
-  .splash-logo .logo-text span {
-    background: var(--grad-accent); -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
+  .splash-logo .logo-mark { width: 56px; height: 56px; border-radius: 16px; background: var(--grad-accent); display: grid; place-items: center; color: #0a0e14; font-weight: 800; font-size: 26px; box-shadow: 0 10px 34px rgba(110,168,255,.55); }
+  .splash-logo .logo-text { font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: #eef3fa; }
+  .splash-logo .logo-text span { background: var(--grad-accent); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   @keyframes splashPulse { 0%,100%{transform:scale(1);opacity:.85} 50%{transform:scale(1.04);opacity:1} }
   .spinner { width: 28px; height: 28px; border: 3px solid rgba(110,168,255,.2); border-top-color: var(--accent-1); border-radius: 50%; animation: spin .9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .splash-hint { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .splash-hint { font-size: 13px; color: #8a99b3; margin-top: 4px; }
 
   /* TOAST */
   #toast {
@@ -90,114 +102,68 @@
     padding: 20px; padding-top: calc(20px + var(--safe-top)); padding-bottom: calc(20px + var(--safe-bottom));
   }
   #authScreen.visible { display: flex; }
-  #authScreen::before, #authScreen::after {
-    content: ""; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .35; pointer-events: none;
-  }
+  #authScreen::before, #authScreen::after { content: ""; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .35; pointer-events: none; }
   #authScreen::before { width: 500px; height: 500px; background: radial-gradient(circle, #6ea8ff, transparent 70%); top: -180px; left: -120px; animation: floatA 14s ease-in-out infinite; }
   #authScreen::after { width: 420px; height: 420px; background: radial-gradient(circle, #9b7bff, transparent 70%); bottom: -140px; right: -100px; animation: floatB 16s ease-in-out infinite; }
   @keyframes floatA { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,40px) scale(1.1)} }
   @keyframes floatB { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,-40px) scale(1.12)} }
-  .card {
-    position: relative; z-index: 1; width: 100%; max-width: 400px;
-    background: linear-gradient(180deg, rgba(26,33,44,.92) 0%, rgba(17,22,31,.94) 100%);
-    border: 1px solid var(--line-hi); border-radius: 26px; padding: 34px 30px 30px;
-    box-shadow: var(--shadow-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    animation: rise .45s cubic-bezier(.2,.8,.2,1);
-  }
+  .card { position: relative; z-index: 1; width: 100%; max-width: 400px; background: linear-gradient(180deg, rgba(26,33,44,.92) 0%, rgba(17,22,31,.94) 100%); border: 1px solid var(--line-hi); border-radius: 26px; padding: 34px 30px 30px; box-shadow: var(--shadow-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); animation: rise .45s cubic-bezier(.2,.8,.2,1); }
   @keyframes rise { from{opacity:0;transform:translateY(16px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)} }
   .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 26px; }
-  .logo-mark {
-    width: 46px; height: 46px; border-radius: 14px; background: var(--grad-accent);
-    display: grid; place-items: center; color: #0a0e14; font-weight: 800; font-size: 22px;
-    box-shadow: 0 8px 26px rgba(110,168,255,.5), inset 0 1px 0 rgba(255,255,255,.35);
-  }
-  .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+  .logo-mark { width: 46px; height: 46px; border-radius: 14px; background: var(--grad-accent); display: grid; place-items: center; color: #0a0e14; font-weight: 800; font-size: 22px; box-shadow: 0 8px 26px rgba(110,168,255,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+  .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: #eef3fa; }
   .logo-text span { background: var(--grad-accent); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 22px; background: rgba(10,14,20,.6); border-radius: 14px; border: 1px solid var(--line); }
   .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim); border-radius: 10px; transition: all .2s ease; }
   .tab.active { background: var(--grad-accent); color: #0a0e14; box-shadow: 0 4px 14px rgba(110,168,255,.35); }
   .field { position: relative; margin-bottom: 14px; }
-  .field input {
-    width: 100%; padding: 16px; background: rgba(10,14,20,.55); color: var(--text);
-    border: 1px solid var(--line); border-radius: 12px; font-size: 16px; font-family: inherit; outline: none;
-    transition: border-color .18s, box-shadow .18s, background .18s;
-  }
-  .field input::placeholder { color: var(--text-mute); }
+  .field input { width: 100%; padding: 16px; background: rgba(10,14,20,.55); color: #eef3fa; border: 1px solid rgba(120,140,170,.16); border-radius: 12px; font-size: 16px; font-family: inherit; outline: none; transition: border-color .18s, box-shadow .18s; }
+  .field input::placeholder { color: #5d6b82; }
   .field input:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14); background: rgba(10,14,20,.78); }
-  .hint { font-size: 11px; color: var(--text-mute); margin: -8px 0 14px 4px; line-height: 1.4; }
-  .btn-primary {
-    width: 100%; padding: 16px; border: none; cursor: pointer; background: var(--grad-accent);
-    color: #0a0e14; font-weight: 700; font-size: 16px; font-family: inherit; border-radius: 12px;
-    box-shadow: 0 8px 26px rgba(110,168,255,.4); margin-top: 6px; transition: transform .08s, filter .15s;
-  }
-  .btn-primary:active { transform: translateY(1px); }
+  .hint { font-size: 11px; color: #5d6b82; margin: -8px 0 14px 4px; line-height: 1.4; }
+  .btn-primary { width: 100%; padding: 16px; border: none; cursor: pointer; background: var(--grad-accent); color: #0a0e14; font-weight: 700; font-size: 16px; font-family: inherit; border-radius: 12px; box-shadow: 0 8px 26px rgba(110,168,255,.4); margin-top: 6px; }
   .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
   .err { min-height: 20px; margin-bottom: 10px; color: #ff9ba8; font-size: 13px; text-align: center; line-height: 1.4; word-break: break-word; }
 
   /* APP */
   #app { display: none; height: 100vh; height: 100dvh; position: relative; }
-  #map { position: absolute; inset: 0; filter: saturate(.85) brightness(.94) contrast(1.04); }
-  #topbar {
-    position: absolute; top: calc(12px + var(--safe-top)); left: 12px; right: 12px;
-    z-index: 1000; display: flex; gap: 8px; animation: slideDown .35s cubic-bezier(.2,.8,.2,1);
-  }
-  @keyframes slideDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+  #map { position: absolute; inset: 0; filter: var(--tile-filter); transition: filter .4s ease; }
+  #topbar { position: absolute; top: calc(12px + var(--safe-top)); left: 12px; right: 12px; z-index: 1000; display: flex; gap: 8px; }
   .search-wrap { flex: 1; position: relative; }
-  #searchInput {
-    width: 100%; padding: 14px 96px 14px 16px; background: var(--glass); color: var(--text);
-    border: 1px solid var(--line-hi); border-radius: 14px; font-size: 15px; font-family: inherit; outline: none;
-    box-shadow: var(--shadow-md); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    transition: border-color .18s, box-shadow .18s, background .18s;
-  }
+  #searchInput { width: 100%; padding: 14px 96px 14px 16px; background: var(--glass); color: var(--text); border: 1px solid var(--line-hi); border-radius: 14px; font-size: 15px; font-family: inherit; outline: none; box-shadow: var(--shadow-md); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); transition: border-color .18s, box-shadow .18s; }
   #searchInput::placeholder { color: var(--text-mute); }
   #searchInput:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14), var(--shadow-md); }
   #clearBtn, #searchBtn { position: absolute; top: 50%; transform: translateY(-50%); border: none; cursor: pointer; display: grid; place-items: center; }
   #clearBtn { right: 54px; width: 32px; height: 32px; border-radius: 8px; background: transparent; color: var(--text-mute); font-size: 16px; display: none; }
   #clearBtn.visible { display: grid; }
   #searchBtn { right: 6px; width: 42px; height: 42px; border-radius: 10px; background: var(--grad-accent); color: #0a0e14; font-size: 16px; box-shadow: 0 4px 14px rgba(110,168,255,.4); }
-  #searchBtn:active { transform: translateY(-50%) scale(.95); }
-  #menuBtn {
-    width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line-hi);
-    background: var(--glass); color: var(--text); cursor: pointer; font-size: 20px;
-    display: grid; place-items: center; box-shadow: var(--shadow-md);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  #menuBtn { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line-hi); background: var(--glass); color: var(--text); cursor: pointer; font-size: 20px; display: grid; place-items: center; box-shadow: var(--shadow-md); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+
+  /* Оффлайн-индикатор */
+  #offlineBadge {
+    position: absolute; top: calc(72px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+    z-index: 999; padding: 6px 14px; border-radius: 10px;
+    background: rgba(255,107,122,.15); border: 1px solid rgba(255,107,122,.4);
+    color: #ff9ba8; font-size: 12px; font-weight: 600;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    display: none; align-items: center; gap: 6px;
   }
-  #results {
-    position: absolute; top: calc(74px + var(--safe-top)); left: 12px; right: 12px; z-index: 1000;
-    background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 14px;
-    max-height: 340px; overflow-y: auto; box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none;
-    animation: rise .22s cubic-bezier(.2,.8,.2,1);
-  }
+  #offlineBadge.visible { display: flex; }
+
+  #results { position: absolute; top: calc(74px + var(--safe-top)); left: 12px; right: 12px; z-index: 1000; background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 14px; max-height: 340px; overflow-y: auto; box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none; }
   #results .item { padding: 14px 18px; cursor: pointer; font-size: 14px; border-bottom: 1px solid var(--line); line-height: 1.4; }
   #results .item:last-child { border-bottom: none; }
-  #results .item:active { background: rgba(110,168,255,.15); }
   #results .item .sub { font-size: 11px; color: var(--text-mute); margin-top: 3px; }
-  #centerBtn {
-    position: absolute; right: 14px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
-    z-index: 999; width: 48px; height: 48px; border-radius: 50%;
-    background: var(--glass-hi); color: var(--accent-1); border: 1px solid var(--line-hi);
-    font-size: 20px; display: none; place-items: center; box-shadow: var(--shadow-md);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); cursor: pointer;
-  }
-  #centerBtn:active { transform: scale(.92); }
+  #centerBtn { position: absolute; right: 14px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); z-index: 999; width: 48px; height: 48px; border-radius: 50%; background: var(--glass-hi); color: var(--accent-1); border: 1px solid var(--line-hi); font-size: 20px; display: none; place-items: center; box-shadow: var(--shadow-md); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); cursor: pointer; }
 
-  #panel {
-    position: absolute; background: linear-gradient(180deg, rgba(26,33,44,.96) 0%, rgba(17,22,31,.98) 100%);
-    border: 1px solid var(--line-hi); z-index: 2000; overflow-y: auto;
-    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    top: 0; right: -400px; width: 380px; height: 100%; border-left: 1px solid var(--line-hi);
-    padding: 24px 22px; transition: right .32s cubic-bezier(.4,0,.2,1); box-shadow: -12px 0 50px rgba(0,0,0,.7);
-  }
+  #panel { position: absolute; background: linear-gradient(180deg, rgba(26,33,44,.96) 0%, rgba(17,22,31,.98) 100%); border: 1px solid var(--line-hi); z-index: 2000; overflow-y: auto; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); top: 0; right: -400px; width: 380px; height: 100%; border-left: 1px solid var(--line-hi); padding: 24px 22px; transition: right .32s cubic-bezier(.4,0,.2,1); box-shadow: -12px 0 50px rgba(0,0,0,.7); }
+  [data-theme="light"] #panel { background: linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(245,248,252,.98) 100%); }
   #panel.open { right: 0; }
   #panel::-webkit-scrollbar { width: 8px; }
   #panel::-webkit-scrollbar-thumb { background: rgba(110,168,255,.3); border-radius: 4px; }
   .sheet-handle { display: none; width: 44px; height: 5px; border-radius: 3px; background: var(--line-hi); margin: 0 auto 16px; }
-  .close {
-    position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 10px;
-    background: rgba(10,14,20,.6); border: 1px solid var(--line); color: var(--text-dim);
-    font-size: 20px; cursor: pointer; display: grid; place-items: center;
-  }
+  .close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 10px; background: rgba(10,14,20,.6); border: 1px solid var(--line); color: var(--text-dim); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+  [data-theme="light"] .close { background: rgba(255,255,255,.6); }
   .section { margin-bottom: 26px; }
   .section-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-mute); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
   .section-title::before { content: ""; width: 3px; height: 11px; background: var(--grad-accent); border-radius: 2px; }
@@ -206,95 +172,97 @@
   .avatar-wrap { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
   .avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--bg-2); box-shadow: 0 0 0 2px var(--accent-1), 0 8px 22px rgba(110,168,255,.4); display: block; transition: opacity .2s, filter .2s; }
   .avatar-wrap.uploading img { opacity: .45; filter: blur(1px); }
-  .avatar-spinner { position: absolute; inset: 0; display: none; place-items: center; pointer-events: none; }
+  .avatar-spinner { position: absolute; inset: 0; display: none; place-items: center; }
   .avatar-wrap.uploading .avatar-spinner { display: grid; }
-  .avatar-spinner .spinner { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
   .avatar-edit-badge { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: var(--grad-accent); color: #0a0e14; display: grid; place-items: center; font-size: 15px; font-weight: 800; box-shadow: 0 4px 12px rgba(110,168,255,.5), 0 0 0 3px var(--bg-1); cursor: pointer; border: none; }
   .profile .info { flex: 1; min-width: 0; }
   .profile .info b { display: block; font-size: 16px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
   .profile .info span { font-size: 12px; color: var(--accent-1); font-weight: 500; }
   .avatar-actions { display: flex; gap: 8px; margin-top: 10px; }
   .avatar-btn { padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .15s; border: 1px solid var(--line); background: rgba(10,14,20,.5); color: var(--text-dim); }
+  [data-theme="light"] .avatar-btn { background: rgba(0,0,0,.03); }
   .avatar-btn.primary { background: rgba(110,168,255,.12); border-color: rgba(110,168,255,.4); color: var(--accent-1); }
   .avatar-btn.danger { background: rgba(255,107,122,.08); border-color: rgba(255,107,122,.35); color: #ff9ba8; }
-  .avatar-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Настройки */
+  .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row .label { font-size: 14px; color: var(--text); }
+  .settings-row .sub { font-size: 11px; color: var(--text-mute); margin-top: 2px; }
+  .toggle { position: relative; width: 46px; height: 26px; border-radius: 13px; background: var(--line-hi); cursor: pointer; transition: background .2s; flex-shrink: 0; }
+  .toggle.on { background: var(--grad-accent); }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .toggle.on::after { transform: translateX(20px); }
 
   .friend-add { display: flex; gap: 8px; }
   .friend-add input { flex: 1; padding: 14px 16px; background: rgba(10,14,20,.55); color: var(--text); border: 1px solid var(--line); border-radius: 11px; font-size: 15px; font-family: inherit; outline: none; }
+  [data-theme="light"] .friend-add input { background: rgba(0,0,0,.03); }
   .friend-add input::placeholder { color: var(--text-mute); }
   .friend-add input:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14); }
-  .friend-add button { width: 50px; height: 50px; padding: 0; border: none; border-radius: 11px; background: var(--grad-accent); color: #0a0e14; font-weight: 800; font-size: 22px; cursor: pointer; box-shadow: 0 6px 18px rgba(110,168,255,.4); display: grid; place-items: center; }
+  .friend-add button { width: 50px; height: 50px; padding: 0; border: none; border-radius: 11px; background: var(--grad-accent); color: #0a0e14; font-weight: 800; font-size: 22px; cursor: pointer; display: grid; place-items: center; }
   #addMsg { font-size: 12px; margin-top: 10px; min-height: 18px; line-height: 1.4; word-break: break-word; padding: 0 2px; }
 
   .friend-item { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; background: var(--grad-glass); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; transition: all .18s; }
   .friend-item:active { background: rgba(110,168,255,.12); border-color: var(--accent-1); }
-  .friend-item img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: var(--bg-2); border: 2px solid var(--line-hi); flex-shrink: 0; }
+  .friend-avatar-wrap { position: relative; flex-shrink: 0; }
+  .friend-item img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: var(--bg-2); border: 2px solid var(--line-hi); display: block; }
+  .friend-dot { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg-1); box-shadow: 0 0 8px currentColor; }
   .friend-item .name { font-size: 15px; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .friend-item .status { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
   .friend-item .status.online { color: var(--accent-3); }
-  .friend-item .actions { margin-left: auto; display: flex; gap: 6px; }
-  .friend-item .actions button { padding: 6px 10px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .btn-accept { background: var(--grad-accent); color: #0a0e14; }
-  .btn-decline { background: rgba(255,107,122,.15); color: #ff9ba8; border: 1px solid rgba(255,107,122,.35); }
+  .friend-item .status.recent { color: #ffb347; }
 
   .empty-note { font-size: 13px; color: var(--text-mute); padding: 18px 4px; text-align: center; border: 1px dashed var(--line-hi); border-radius: 14px; background: rgba(10,14,20,.3); line-height: 1.6; }
   #logoutBtn { width: 100%; padding: 14px; border: 1px solid rgba(255,107,122,.35); border-radius: 12px; background: linear-gradient(180deg, rgba(255,107,122,.15) 0%, rgba(255,107,122,.08) 100%); color: #ff8b96; font-weight: 700; font-size: 15px; font-family: inherit; cursor: pointer; }
 
   #bottomNav { position: absolute; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: linear-gradient(180deg, rgba(17,22,31,.95) 0%, rgba(10,14,20,.98) 100%); border-top: 1px solid var(--line-hi); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 1500; display: none; }
+  [data-theme="light"] #bottomNav { background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(245,248,252,.98) 100%); }
   .nav-inner { display: flex; height: var(--nav-h); align-items: stretch; }
-  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit; padding: 8px 4px; position: relative; }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit; padding: 8px 4px; }
   .nav-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .nav-btn.active { color: var(--accent-1); }
   .nav-btn .badge { position: absolute; top: 6px; right: 22%; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; display: none; place-items: center; }
   .nav-btn .badge.visible { display: grid; }
 
-  /* Маршрут: панель шагов */
-  #routePanel {
-    position: absolute; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
-    z-index: 1500; max-height: 34vh; overflow-y: auto;
-    background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 16px;
-    box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    display: none; padding: 12px 14px;
-  }
+  /* Маршрут */
+  #routePanel { position: absolute; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); z-index: 1500; max-height: 34vh; overflow-y: auto; background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 16px; box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none; padding: 12px 14px; }
   #routePanel.visible { display: block; }
-  #routePanel .route-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  #routePanel .route-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
   #routePanel .route-summary { font-size: 13px; font-weight: 700; color: var(--text); }
   #routePanel .route-summary span { color: var(--accent-1); }
+  #routePanel .route-actions { display: flex; gap: 6px; align-items: center; }
+  .route-icon-btn { background: rgba(110,168,255,.15); border: 1px solid rgba(110,168,255,.35); color: var(--accent-1); width: 34px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 15px; display: grid; place-items: center; transition: all .15s; }
+  .route-icon-btn.on { background: var(--grad-accent); color: #0a0e14; border-color: transparent; }
   #routePanel .route-close { background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; padding: 2px 8px; }
-  .route-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .route-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13px; border-radius: 8px; transition: background .3s; }
   .route-step:last-child { border-bottom: none; }
+  .route-step.current { background: rgba(110,168,255,.15); border-left: 3px solid var(--accent-1); }
+  .route-step.done { opacity: .45; }
   .route-step .icon { width: 26px; height: 26px; border-radius: 8px; background: rgba(110,168,255,.15); display: grid; place-items: center; flex-shrink: 0; font-size: 14px; color: var(--accent-1); }
+  .route-step.current .icon { background: var(--grad-accent); color: #0a0e14; }
   .route-step .txt { flex: 1; line-height: 1.35; }
-  .route-step .txt b { color: var(--text); }
   .route-step .dist { color: var(--text-mute); font-size: 11px; white-space: nowrap; padding-top: 2px; }
 
-  /* Диалог подтверждения */
-  #confirmModal {
-    position: fixed; inset: 0; z-index: 4000; display: none;
-    align-items: center; justify-content: center; background: rgba(0,0,0,.6);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  }
+  /* Модалка подтверждения */
+  #confirmModal { position: fixed; inset: 0; z-index: 4000; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   #confirmModal.visible { display: flex; }
-  .confirm-box {
-    width: 90%; max-width: 340px; background: linear-gradient(180deg, #1a212c 0%, #11161f 100%);
-    border: 1px solid var(--line-hi); border-radius: 20px; padding: 24px;
-    box-shadow: var(--shadow-lg); animation: rise .25s ease;
-  }
+  .confirm-box { width: 90%; max-width: 340px; background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%); border: 1px solid var(--line-hi); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-lg); animation: rise .25s ease; }
   .confirm-box h3 { font-size: 17px; margin-bottom: 8px; color: var(--text); }
   .confirm-box p { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.45; }
   .confirm-box .btns { display: flex; gap: 10px; }
-  .confirm-box .btns button {
-    flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700;
-    font-size: 14px; font-family: inherit; cursor: pointer;
-  }
+  .confirm-box .btns button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer; }
   .confirm-box .btn-no { background: rgba(255,255,255,.08); color: var(--text-dim); }
   .confirm-box .btn-yes { background: var(--grad-accent); color: #0a0e14; }
 
+  /* Маркеры */
   .friend-marker { position: relative; }
   .friend-marker .ring { position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(from 0deg, #6ea8ff, #9b7bff, #38e2c8, #6ea8ff); animation: spin 4s linear infinite; filter: blur(1px); opacity: .8; }
   .friend-marker .inner { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-1); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.6); }
   .friend-marker img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--bg-2); display: block; }
+  .friend-marker .online-dot { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg-1); box-shadow: 0 0 10px currentColor; }
   .friend-marker::after { content: ""; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid #6ea8ff; }
+  .friend-marker.friend-online .ring { animation-duration: 2.5s; opacity: 1; }
+
   .me-marker { width: 22px; height: 22px; background: var(--grad-accent); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(110,168,255,.3), 0 0 24px rgba(110,168,255,.6); animation: pulse 2s infinite; }
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(110,168,255,.55),0 0 24px rgba(110,168,255,.6)} 70%{box-shadow:0 0 0 18px rgba(110,168,255,0),0 0 24px rgba(110,168,255,.6)} 100%{box-shadow:0 0 0 0 rgba(110,168,255,0),0 0 24px rgba(110,168,255,.6)} }
 
@@ -302,20 +270,22 @@
   .poi-camera { background: #ff6b7a; }
   .poi-signal { background: #ffb347; }
 
+  /* Анимации появления */
+  @keyframes markerPop { 0%{transform:scale(0) translateY(20px);opacity:0} 70%{transform:scale(1.15) translateY(-4px);opacity:1} 100%{transform:scale(1) translateY(0);opacity:1} }
+  .marker-pop { animation: markerPop .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes ripple { 0%{transform:scale(1);opacity:.6} 100%{transform:scale(3);opacity:0} }
+  .me-ripple { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--accent-1); animation: ripple 1.6s ease-out infinite; pointer-events: none; }
+
   .leaflet-control-zoom { border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-md) !important; border: 1px solid var(--line-hi) !important; }
   .leaflet-control-zoom a { background: var(--glass) !important; color: var(--text) !important; border-color: var(--line) !important; backdrop-filter: blur(20px); }
   .leaflet-control-attribution { background: rgba(10,14,20,.75) !important; color: var(--text-mute) !important; backdrop-filter: blur(12px); border-radius: 8px; padding: 3px 8px; font-size: 10px; }
+  [data-theme="light"] .leaflet-control-attribution { background: rgba(255,255,255,.85) !important; }
   .leaflet-control-attribution a { color: var(--accent-1) !important; }
   .leaflet-popup-content-wrapper { background: var(--glass-hi) !important; color: var(--text) !important; border: 1px solid var(--line-hi) !important; border-radius: 12px !important; box-shadow: var(--shadow-lg) !important; backdrop-filter: blur(20px); }
   .leaflet-popup-tip { background: var(--glass-hi) !important; border: 1px solid var(--line-hi) !important; }
   .leaflet-popup-content { font-family: inherit !important; font-size: 13px !important; }
 
-  #installBtn {
-    position: fixed; bottom: calc(82px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
-    z-index: 2500; padding: 12px 22px; background: var(--grad-accent); color: #0a0e14;
-    font-weight: 700; font-size: 14px; border: none; border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(110,168,255,.55); cursor: pointer; font-family: inherit; display: none;
-  }
+  #installBtn { position: fixed; bottom: calc(82px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); z-index: 2500; padding: 12px 22px; background: var(--grad-accent); color: #0a0e14; font-weight: 700; font-size: 14px; border: none; border-radius: 12px; box-shadow: 0 10px 30px rgba(110,168,255,.55); cursor: pointer; font-family: inherit; display: none; }
 
   @media (max-width: 768px) {
     #menuBtn { display: none; }
@@ -386,6 +356,7 @@
     </div>
     <button id="menuBtn">👤</button>
   </div>
+  <div id="offlineBadge">📴 Офлайн-режим</div>
   <div id="results"></div>
   <button id="centerBtn">◎</button>
 
@@ -408,6 +379,42 @@
             <button class="avatar-btn danger" id="avatarDeleteBtn" style="display:none">🗑 Удалить</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Настройки</div>
+      <div class="settings-row">
+        <div>
+          <div class="label">Светлая тема</div>
+          <div class="sub">Переключить оформление</div>
+        </div>
+        <div class="toggle" id="themeToggle"></div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="label">Показывать меня на карте</div>
+          <div class="sub">Друзья видят вашу геолокацию</div>
+        </div>
+        <div class="toggle" id="shareLocationToggle"></div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="label">Принимать заявки</div>
+          <div class="sub">Разрешить добавлять себя</div>
+        </div>
+        <div class="toggle" id="allowRequestsToggle"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Офлайн-карта</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="avatar-btn primary" id="downloadMapBtn" style="padding:10px 14px">⬇ Скачать район</button>
+        <span id="offlineInfo" style="font-size:12px;color:var(--text-dim)">—</span>
+      </div>
+      <div style="margin-top:8px">
+        <button class="avatar-btn danger" id="clearMapBtn" style="padding:8px 12px;font-size:11px">🗑 Очистить офлайн-карту</button>
       </div>
     </div>
 
@@ -436,7 +443,11 @@
   <div id="routePanel">
     <div class="route-head">
       <div class="route-summary" id="routeSummary">—</div>
-      <button class="route-close" id="routeClose">×</button>
+      <div class="route-actions">
+        <button class="route-icon-btn" id="routeVoiceBtn" title="Голосовые подсказки">🔇</button>
+        <button class="route-icon-btn" id="routeFollowBtn" title="Следовать по маршруту">▶</button>
+        <button class="route-close" id="routeClose">×</button>
+      </div>
     </div>
     <div id="routeSteps"></div>
   </div>
@@ -460,7 +471,6 @@
   </nav>
 </div>
 
-<!-- Модалка подтверждения -->
 <div id="confirmModal">
   <div class="confirm-box">
     <h3 id="confirmTitle">Начать маршрут?</h3>
@@ -478,21 +488,16 @@
 <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
 
 <script>
-  // PWA: SW + install
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
-    });
+    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}));
   }
   let deferredPrompt = null;
   const installBtn = document.getElementById("installBtn");
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; installBtn.style.display = "block"; });
   installBtn.addEventListener("click", async () => {
     if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    installBtn.style.display = "none";
+    deferredPrompt.prompt(); await deferredPrompt.userChoice;
+    deferredPrompt = null; installBtn.style.display = "none";
   });
   window.addEventListener("appinstalled", () => { installBtn.style.display = "none"; });
 </script>
@@ -506,7 +511,7 @@ import {
 import {
   getFirestore, doc, setDoc, getDoc, updateDoc,
   collection, query, where, getDocs, arrayUnion, onSnapshot,
-  deleteDoc, serverTimestamp, limit
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ========== КОНФИГ ========== */
@@ -527,8 +532,13 @@ setPersistence(auth, browserLocalPersistence).catch(() => {});
 const EMAIL_DOMAIN = "mmaps.local";
 const LOGIN_REGEX = /^[a-z0-9_]{3,20}$/;
 const LOGIN_STORAGE_KEY = "mmaps_last_login";
+const THEME_STORAGE_KEY = "mmaps_theme";
 const AVATAR_SIZE = 256;
 const AVATAR_MAX_BYTES = 200 * 1024;
+const HEARTBEAT_INTERVAL = 30000;
+const ONLINE_THRESHOLD = 2 * 60 * 1000;
+const RECENT_THRESHOLD = 60 * 60 * 1000;
+const REROUTE_THRESHOLD_M = 80;
 const loginToEmail = (l) => `${l.toLowerCase()}@${EMAIL_DOMAIN}`;
 const DEFAULT_AVATAR = (seed) => `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(seed || "user")}`;
 const $ = (id) => document.getElementById(id);
@@ -539,15 +549,23 @@ let currentUserData = null;
 let map, meMarker, friendsLayer, routeLayer;
 let friendsMarkers = {};
 let locationWatchId = null;
+let heartbeatId = null;
 let unsubscribeFriends = null;
 let unsubscribeRequests = null;
 let lastMeLocation = null;
 let userCity = null;
 let routingControl = null;
 let routePOILayer = null;
+let currentRoute = null;
+let currentRouteSteps = [];
+let currentStepIndex = -1;
+let followActive = false;
+let voiceEnabled = false;
 let toastTimer = null;
 let avatarUploading = false;
 let lastSearchAt = 0;
+let lastRerouteAt = 0;
+let tileCacheJob = null;
 
 /* ========== УТИЛИТЫ ========== */
 function logErr(where, e) {
@@ -565,8 +583,7 @@ function humanErr(e, fallback) {
     "auth/weak-password": "Пароль минимум 6 символов.",
     "auth/invalid-email": "Некорректный логин.",
     "auth/network-request-failed": "Нет соединения с Firebase.",
-    "unavailable": "Firestore недоступен. Проверьте интернет.",
-    "not-found": "Документ не найден."
+    "unavailable": "Firestore недоступен. Проверьте интернет."
   };
   return map[code] || fallback || e?.message || "Неизвестная ошибка";
 }
@@ -580,6 +597,56 @@ function showToast(text, ms = 2500) {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+
+/* ========== ТЕМА ========== */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  $("themeToggle")?.classList.toggle("on", theme === "light");
+  try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch {}
+}
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch {}
+  if (saved === "light" || saved === "dark") {
+    applyTheme(saved);
+  } else {
+    const prefersLight = window.matchMedia?.("(prefers-color-scheme: light)").matches;
+    applyTheme(prefersLight ? "light" : "dark");
+  }
+}
+initTheme();
+
+/* ========== ОНЛАЙН-СТАТУС ========== */
+function getOnlineStatus(lastSeen) {
+  if (!lastSeen) return { text: "не в сети", cls: "", dot: "⚫", color: "#5d6b82" };
+  const diff = Date.now() - lastSeen;
+  if (diff < ONLINE_THRESHOLD) return { text: "онлайн", cls: "online", dot: "🟢", color: "#38e2c8" };
+  if (diff < RECENT_THRESHOLD) return { text: `был ${Math.round(diff/60000)} мин назад`, cls: "recent", dot: "🟡", color: "#ffb347" };
+  if (diff < 24*3600*1000) return { text: `был ${Math.round(diff/3600000)} ч назад`, cls: "", dot: "⚫", color: "#5d6b82" };
+  return { text: `был ${Math.round(diff/86400000)} дн назад`, cls: "", dot: "⚫", color: "#5d6b82" };
+}
+
+function startHeartbeat() {
+  stopHeartbeat();
+  const beat = async () => {
+    if (!auth.currentUser) return;
+    try { await updateDoc(doc(db, "users", currentUser.uid), { lastSeen: Date.now() }); }
+    catch (e) { /* тихо */ }
+  };
+  beat();
+  heartbeatId = setInterval(beat, HEARTBEAT_INTERVAL);
+}
+function stopHeartbeat() {
+  if (heartbeatId) { clearInterval(heartbeatId); heartbeatId = null; }
+}
+
+/* ========== ОФФЛАЙН ========== */
+function updateOnlineUI() {
+  $("offlineBadge").classList.toggle("visible", !navigator.onLine);
+}
+window.addEventListener("online", updateOnlineUI);
+window.addEventListener("offline", updateOnlineUI);
+updateOnlineUI();
 
 /* ========== AUTH UI ========== */
 let authMode = "login";
@@ -611,8 +678,11 @@ $("authBtn").onclick = async () => {
       if (!dupSnap.empty) { $("authErr").textContent = "Этот логин уже занят"; return; }
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await setDoc(doc(db, "users", cred.user.uid), {
-        username: login, displayName, avatar: DEFAULT_AVATAR(login),
-        location: null, friends: [], updatedAt: Date.now()
+        username: login, displayName,
+        avatar: DEFAULT_AVATAR(login),
+        location: null, friends: [],
+        shareLocation: true, allowRequests: true,
+        lastSeen: Date.now(), updatedAt: Date.now()
       });
       try { localStorage.setItem(LOGIN_STORAGE_KEY, login); } catch {}
     } else {
@@ -672,6 +742,7 @@ function initApp() {
   }
   renderMyProfile();
   startLocationTracking();
+  startHeartbeat();
   subscribeToFriends();
   subscribeToRequests();
 
@@ -689,9 +760,76 @@ function initApp() {
   $("friendLogin").onkeydown = (e) => { if (e.key === "Enter") handleAddFriend(); };
   $("centerBtn").onclick = centerOnMe;
   $("routeClose").onclick = stopRoute;
+  $("routeVoiceBtn").onclick = toggleVoice;
+  $("routeFollowBtn").onclick = toggleFollow;
+
+  // Тема
+  $("themeToggle").onclick = () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "light" ? "dark" : "light");
+  };
+
+  // Приватность
+  initPrivacyToggles();
+
+  // Офлайн-карта
+  $("downloadMapBtn").onclick = downloadCurrentArea;
+  $("clearMapBtn").onclick = clearOfflineMap;
+  refreshOfflineInfo();
+
+  // Слушаем SW-сообщения
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      const msg = e.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "CACHE_PROGRESS" && msg.jobId === tileCacheJob) {
+        $("offlineInfo").textContent = `Скачивание: ${msg.done + msg.failed} / ${msg.total}`;
+      }
+      if (msg.type === "CACHE_DONE" && msg.jobId === tileCacheJob) {
+        $("offlineInfo").textContent = `Готово: ${msg.done} тайлов (ошибок ${msg.failed})`;
+        tileCacheJob = null;
+        showToast(`✓ Скачано ${msg.done} тайлов`, 3000);
+      }
+      if (msg.type === "TILES_CLEARED") { $("offlineInfo").textContent = "Кэш пуст"; showToast("Офлайн-карта очищена"); }
+      if (msg.type === "TILES_COUNT") { $("offlineInfo").textContent = `В кэше: ${msg.count} тайлов`; }
+    });
+  }
+
   document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => handleNav(btn.dataset.nav));
   setupSheetSwipe();
   setupConfirmModal();
+}
+
+function initPrivacyToggles() {
+  $("shareLocationToggle").classList.toggle("on", currentUserData.shareLocation !== false);
+  $("allowRequestsToggle").classList.toggle("on", currentUserData.allowRequests !== false);
+
+  $("shareLocationToggle").onclick = async () => {
+    const newVal = !$("shareLocationToggle").classList.contains("on");
+    $("shareLocationToggle").classList.toggle("on", newVal);
+    currentUserData.shareLocation = newVal;
+    try {
+      if (newVal) {
+        await updateDoc(doc(db, "users", currentUser.uid), { shareLocation: true });
+        if (!locationWatchId) startLocationTracking();
+        showToast("Местоположение показывается друзьям");
+      } else {
+        await updateDoc(doc(db, "users", currentUser.uid), { shareLocation: false, location: null });
+        if (locationWatchId) { navigator.geolocation.clearWatch(locationWatchId); locationWatchId = null; }
+        if (meMarker) { map.removeLayer(meMarker); meMarker = null; }
+        showToast("Местоположение скрыто");
+      }
+    } catch (e) { logErr("shareLocation", e); }
+  };
+  $("allowRequestsToggle").onclick = async () => {
+    const newVal = !$("allowRequestsToggle").classList.contains("on");
+    $("allowRequestsToggle").classList.toggle("on", newVal);
+    currentUserData.allowRequests = newVal;
+    try {
+      await updateDoc(doc(db, "users", currentUser.uid), { allowRequests: newVal });
+      showToast(newVal ? "Приём заявок включён" : "Приём заявок выключен");
+    } catch (e) { logErr("allowRequests", e); }
+  };
 }
 
 function renderMyProfile() {
@@ -707,7 +845,9 @@ function cleanupApp() {
   if (locationWatchId !== null) { navigator.geolocation.clearWatch(locationWatchId); locationWatchId = null; }
   if (unsubscribeFriends) { unsubscribeFriends(); unsubscribeFriends = null; }
   if (unsubscribeRequests) { unsubscribeRequests(); unsubscribeRequests = null; }
+  stopHeartbeat();
   stopRoute();
+  stopVoice(); stopFollow();
   friendsMarkers = {};
   if (friendsLayer) friendsLayer.clearLayers();
   if (meMarker) { map.removeLayer(meMarker); meMarker = null; }
@@ -715,7 +855,7 @@ function cleanupApp() {
   userCity = null;
 }
 
-/* ========== ГЕОЛОКАЦИЯ + ГОРОД ========== */
+/* ========== ГЕОЛОКАЦИЯ ========== */
 function centerOnMe() {
   if (lastMeLocation) map.setView([lastMeLocation.lat, lastMeLocation.lng], 16);
   else showToast("Местоположение ещё не определено");
@@ -725,15 +865,28 @@ function startLocationTracking() {
   locationWatchId = navigator.geolocation.watchPosition(
     async (pos) => {
       const { latitude: lat, longitude: lng } = pos.coords;
+      const prev = lastMeLocation;
       lastMeLocation = { lat, lng };
+
       if (!meMarker) {
-        const icon = L.divIcon({ html: `<div class="me-marker"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] });
+        const icon = L.divIcon({ html: `<div class="me-marker"></div><div class="me-ripple"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] });
         meMarker = L.marker([lat, lng], { icon }).addTo(map).bindPopup("Вы здесь");
         map.setView([lat, lng], 15);
       } else meMarker.setLatLng([lat, lng]);
-      if (!auth.currentUser) return;
-      try { await updateDoc(doc(db, "users", currentUser.uid), { location: { lat, lng }, updatedAt: Date.now() }); } catch (e) { logErr("updateLocation", e); }
+
+      if (currentUserData.shareLocation !== false && auth.currentUser) {
+        try {
+          await updateDoc(doc(db, "users", currentUser.uid), {
+            location: { lat, lng }, lastSeen: Date.now()
+          });
+        } catch (e) { logErr("updateLocation", e); }
+      }
       if (!userCity) detectUserCity(lat, lng);
+
+      // Следование по маршруту
+      if (followActive && currentRoute && prev) {
+        checkRouteProgress(lat, lng);
+      }
     },
     (err) => console.warn("geo error:", err.message),
     { enableHighAccuracy: true, maximumAge: 8000, timeout: 15000 }
@@ -755,12 +908,11 @@ async function detectUserCity(lat, lng) {
     if (sData[0]?.boundingbox) {
       const [s, n, w, e] = sData[0].boundingbox.map(Number);
       userCity = { name: cityName, viewbox: [s, w, n, e] };
-      console.log("[MMaps] Город:", userCity);
     }
   } catch (e) { console.warn("[MMaps] city detect:", e); }
 }
 
-/* ========== ПОИСК С ПРИОРИТЕТОМ НА ГОРОД ========== */
+/* ========== ПОИСК ========== */
 async function doSearch() {
   const q = $("searchInput").value.trim();
   if (!q) return;
@@ -824,21 +976,23 @@ async function handleAddFriend() {
     const snap = await getDocs(q);
     if (snap.empty) { msg.style.color = "#ff9ba8"; msg.textContent = "Пользователь не найден"; return; }
     const friendUid = snap.docs[0].id;
+    const friendData = snap.docs[0].data();
+
+    if (friendData.allowRequests === false) {
+      msg.style.color = "#ff9ba8";
+      msg.textContent = "Пользователь не принимает заявки";
+      return;
+    }
     if ((currentUserData.friends || []).includes(friendUid)) { msg.style.color = "#ff9ba8"; msg.textContent = "Уже в друзьях"; return; }
 
-    // Проверяем, есть ли встречная заявка
     const incomingId = `${friendUid}_${currentUser.uid}`;
     const incomingSnap = await getDoc(doc(db, "friend_requests", incomingId));
     if (incomingSnap.exists() && incomingSnap.data().status === "pending") {
-      // Принимаем автоматически
       await acceptFriendRequest(incomingId);
-      msg.style.color = "#4ade80";
-      msg.textContent = "✓ Взаимная заявка — теперь вы друзья";
+      msg.style.color = "#4ade80"; msg.textContent = "✓ Взаимная заявка — теперь вы друзья";
       $("friendLogin").value = "";
       return;
     }
-
-    // Создаём заявку
     const reqId = `${currentUser.uid}_${friendUid}`;
     const existing = await getDoc(doc(db, "friend_requests", reqId));
     if (existing.exists() && existing.data().status === "pending") {
@@ -877,7 +1031,9 @@ function subscribeToRequests() {
         const item = document.createElement("div");
         item.className = "friend-item";
         item.innerHTML = `
-          <img src="${data.fromAvatar || DEFAULT_AVATAR(data.from)}" alt="" />
+          <div class="friend-avatar-wrap">
+            <img src="${data.fromAvatar || DEFAULT_AVATAR(data.from)}" alt="" />
+          </div>
           <div style="flex:1;min-width:0">
             <div class="name">${escapeHtml(data.fromDisplayName || "Без имени")}</div>
             <div class="status">@${escapeHtml(data.fromUsername || "—")} · хочет добавить</div>
@@ -911,7 +1067,6 @@ async function acceptFriendRequest(reqId) {
     showToast("✓ Заявка принята");
   } catch (e) { logErr("acceptRequest", e); showToast(humanErr(e, "Ошибка")); }
 }
-
 async function declineFriendRequest(reqId) {
   try {
     await updateDoc(doc(db, "friend_requests", reqId), { status: "declined", declinedAt: serverTimestamp() });
@@ -943,19 +1098,26 @@ function subscribeToFriends() {
 }
 
 function renderFriend(uid, data) {
+  // Показывать локацию только если друг разрешил
+  const showLocation = data.shareLocation !== false && data.location;
+  const online = getOnlineStatus(data.lastSeen);
+
   let item = document.getElementById("friend_" + uid);
   if (!item) {
     item = document.createElement("div");
     item.className = "friend-item";
     item.id = "friend_" + uid;
     item.innerHTML = `
-      <img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" />
+      <div class="friend-avatar-wrap">
+        <img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" />
+        <div class="friend-dot" id="dot_${uid}" style="background:${online.color};color:${online.color}"></div>
+      </div>
       <div style="flex:1;min-width:0">
         <div class="name">${escapeHtml(data.displayName || "Без имени")}</div>
         <div class="status" id="status_${uid}"></div>
       </div>`;
     item.onclick = () => {
-      if (data.location) {
+      if (showLocation) {
         if (window.innerWidth <= 768) {
           $("panel").classList.remove("open");
           document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === "map"));
@@ -968,23 +1130,38 @@ function renderFriend(uid, data) {
   } else {
     item.querySelector("img").src = data.avatar || DEFAULT_AVATAR(uid);
     item.querySelector(".name").textContent = data.displayName || "Без имени";
+    const dotEl = $("dot_" + uid);
+    if (dotEl) { dotEl.style.background = online.color; dotEl.style.color = online.color; }
   }
+
   const st = $("status_" + uid);
   if (st) {
-    st.textContent = data.location ? "@" + (data.username || "—") + " · на карте" : "@" + (data.username || "—") + " · нет геолокации";
-    st.className = "status" + (data.location ? " online" : "");
+    st.innerHTML = `<span style="color:${online.color}">${online.dot} ${online.text}</span> · @${escapeHtml(data.username || "—")} · ${showLocation ? "на карте" : "скрыт"}`;
+    st.className = "status" + (online.cls ? " " + online.cls : "");
   }
-  if (data.location) {
+
+  if (showLocation) {
     const icon = L.divIcon({
-      html: `<div class="friend-marker"><div class="ring"></div><div class="inner"><img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" /></div></div>`,
-      className: "", iconSize: [44, 54], iconAnchor: [22, 44]
+      html: `<div class="friend-marker ${online.cls === "online" ? "friend-online" : ""}">
+               <div class="ring"></div>
+               <div class="inner">
+                 <img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" />
+                 <div class="online-dot" style="background:${online.color};color:${online.color}"></div>
+               </div>
+             </div>`,
+      className: "marker-pop", iconSize: [44, 54], iconAnchor: [22, 44]
     });
-    if (friendsMarkers[uid]) { friendsMarkers[uid].setLatLng([data.location.lat, data.location.lng]); friendsMarkers[uid].setIcon(icon); }
-    else {
+    if (friendsMarkers[uid]) {
+      friendsMarkers[uid].setLatLng([data.location.lat, data.location.lng]);
+      friendsMarkers[uid].setIcon(icon);
+    } else {
       friendsMarkers[uid] = L.marker([data.location.lat, data.location.lng], { icon })
-        .bindPopup(`<b>${escapeHtml(data.displayName || "Друг")}</b><br>@${escapeHtml(data.username || "")}`)
+        .bindPopup(`<b>${escapeHtml(data.displayName || "Друг")}</b><br>@${escapeHtml(data.username || "")}<br>${online.dot} ${online.text}`)
         .addTo(friendsLayer);
     }
+  } else if (friendsMarkers[uid]) {
+    friendsLayer.removeLayer(friendsMarkers[uid]);
+    delete friendsMarkers[uid];
   }
 }
 
@@ -1016,62 +1193,47 @@ function askStartRoute(lat, lng, addressName) {
 function startRoute(fromLat, fromLng, toLat, toLng) {
   stopRoute();
   if (!map) return;
-
   routingControl = L.Routing.control({
     waypoints: [L.latLng(fromLat, fromLng), L.latLng(toLat, toLng)],
-    router: L.Routing.osrmv1({
-      serviceUrl: "https://router.project-osrm.org/route/v1",
-      profile: "driving"
-    }),
-    lineOptions: {
-      styles: [
-        { color: "#6ea8ff", opacity: 0.9, weight: 6 },
-        { color: "#9b7bff", opacity: 0.45, weight: 11 }
-      ],
-      extendToWaypoints: true,
-      missingRouteTolerance: 10
-    },
-    show: false, // свою панель рисуем
-    addWaypoints: false,
-    routeWhileDragging: false,
-    fitSelectedRoutes: true,
-    showAlternatives: false,
+    router: L.Routing.osrmv1({ serviceUrl: "https://router.project-osrm.org/route/v1", profile: "driving" }),
+    lineOptions: { styles: [{ color: "#6ea8ff", opacity: 0.9, weight: 6 }, { color: "#9b7bff", opacity: 0.45, weight: 11 }], extendToWaypoints: true, missingRouteTolerance: 10 },
+    show: false, addWaypoints: false, routeWhileDragging: false, fitSelectedRoutes: true, showAlternatives: false,
     createMarker: (i, wp) => {
       if (i === 0) return L.marker(wp.latLng, { icon: L.divIcon({ html: `<div class="me-marker"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] }) });
-      return L.marker(wp.latLng, { icon: L.divIcon({ html: `<div style="width:28px;height:28px;border-radius:50%;background:var(--grad-accent);border:3px solid #fff;box-shadow:0 4px 14px rgba(110,168,255,.6)"></div>`, className: "", iconSize: [28, 28], iconAnchor: [14, 14] }) });
+      return L.marker(wp.latLng, { icon: L.divIcon({ html: `<div style="width:28px;height:28px;border-radius:50%;background:var(--grad-accent);border:3px solid #fff;box-shadow:0 4px 14px rgba(110,168,255,.6)"></div>`, className: "marker-pop", iconSize: [28, 28], iconAnchor: [14, 14] }) });
     }
   }).addTo(map);
 
-  routingControl.on("routingerror", (e) => {
-    console.error("[MMaps] routing error:", e);
-    showToast("Не удалось построить маршрут");
-  });
-
+  routingControl.on("routingerror", (e) => { console.error("[MMaps] routing error:", e); showToast("Не удалось построить маршрут"); });
   routingControl.on("routesfound", (e) => {
     const route = e.routes[0];
     if (!route) return;
+    currentRoute = route;
+    currentRouteSteps = route.instructions || [];
+    currentStepIndex = -1;
     const dist = (route.summary.totalDistance / 1000).toFixed(1);
     const time = Math.round(route.summary.totalTime / 60);
     $("routeSummary").innerHTML = `Маршрут: <span>${dist} км</span> · <span>${time} мин</span>`;
     renderRouteSteps(route);
     $("routePanel").classList.add("visible");
     loadRoutePOI(route);
+
+    if (voiceEnabled && currentRouteSteps[0]) {
+      speakInstruction(currentRouteSteps[0]);
+    }
   });
 }
 
 function renderRouteSteps(route) {
   const box = $("routeSteps");
   box.innerHTML = "";
-  const steps = route.instructions || [];
-  steps.forEach((step, i) => {
+  (route.instructions || []).forEach((step, i) => {
     const icon = maneuverIcon(step.type, step.modifier);
     const dist = step.distance >= 1000 ? (step.distance / 1000).toFixed(1) + " км" : Math.round(step.distance) + " м";
     const div = document.createElement("div");
     div.className = "route-step";
-    div.innerHTML = `
-      <div class="icon">${icon}</div>
-      <div class="txt">${escapeHtml(step.text || "")}</div>
-      <div class="dist">${dist}</div>`;
+    div.id = "step_" + i;
+    div.innerHTML = `<div class="icon">${icon}</div><div class="txt">${escapeHtml(step.text || "")}</div><div class="dist">${dist}</div>`;
     box.appendChild(div);
   });
 }
@@ -1091,49 +1253,144 @@ function maneuverIcon(type, modifier) {
   return "↑";
 }
 
-/* ========== СВЕТОФОРЫ И КАМЕРЫ (Overpass) ========== */
+/* ========== ГОЛОС ========== */
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  $("routeVoiceBtn").classList.toggle("on", voiceEnabled);
+  $("routeVoiceBtn").textContent = voiceEnabled ? "🔊" : "🔇";
+  if (!voiceEnabled) stopSpeak();
+  else if (currentRouteSteps[currentStepIndex] || currentRouteSteps[0]) {
+    speakInstruction(currentRouteSteps[currentStepIndex] || currentRouteSteps[0]);
+  }
+}
+function speakInstruction(step) {
+  if (!voiceEnabled || !step) return;
+  if (!("speechSynthesis" in window)) return;
+  stopSpeak();
+  const text = step.text || "";
+  if (!text) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "ru-RU";
+  utter.rate = 1.05;
+  utter.pitch = 1.0;
+  speechSynthesis.speak(utter);
+}
+function stopSpeak() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+/* ========== СЛЕДОВАНИЕ ========== */
+function toggleFollow() {
+  if (followActive) { stopFollow(); showToast("Следование остановлено"); return; }
+  if (!currentRoute) { showToast("Сначала постройте маршрут"); return; }
+  followActive = true;
+  $("routeFollowBtn").classList.add("on");
+  $("routeFollowBtn").textContent = "⏸";
+  if (!voiceEnabled) toggleVoice(); // Автовключение голоса
+  showToast("Следование по маршруту начато", 3000);
+}
+function stopFollow() {
+  followActive = false;
+  $("routeFollowBtn").classList.remove("on");
+  $("routeFollowBtn").textContent = "▶";
+}
+
+function checkRouteProgress(lat, lng) {
+  if (!currentRoute || !currentRouteSteps.length) return;
+
+  // Находим ближайшую точку на маршруте
+  const nearest = findNearestOnRoute(lat, lng);
+  if (!nearest) return;
+
+  // Определяем текущий шаг
+  let acc = 0;
+  let newStepIndex = 0;
+  for (let i = 0; i < currentRouteSteps.length; i++) {
+    acc += currentRouteSteps[i].distance || 0;
+    if (nearest.distAlong <= acc) { newStepIndex = i; break; }
+    newStepIndex = i;
+  }
+
+  if (newStepIndex !== currentStepIndex) {
+    currentStepIndex = newStepIndex;
+    // Подсвечиваем
+    document.querySelectorAll(".route-step").forEach((el, i) => {
+      el.classList.toggle("current", i === currentStepIndex);
+      el.classList.toggle("done", i < currentStepIndex);
+    });
+    // Прокручиваем к текущему шагу
+    const cur = $("step_" + currentStepIndex);
+    cur?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // Озвучка
+    speakInstruction(currentRouteSteps[currentStepIndex]);
+  }
+
+  // Если сильно отклонились от маршрута — пересчёт
+  if (nearest.distFromRoute > REROUTE_THRESHOLD_M) {
+    const now = Date.now();
+    if (now - lastRerouteAt > 10000) {
+      lastRerouteAt = now;
+      const lastStep = currentRouteSteps[currentRouteSteps.length - 1];
+      const lastCoord = currentRoute.coordinates[currentRoute.coordinates.length - 1];
+      if (lastCoord) {
+        console.log("[MMaps] Пересчёт маршрута");
+        startRoute(lat, lng, lastCoord.lat, lastCoord.lng);
+      }
+    }
+  }
+}
+
+function findNearestOnRoute(lat, lng) {
+  if (!currentRoute?.coordinates?.length) return null;
+  const coords = currentRoute.coordinates;
+  let minDist = Infinity, distAlong = 0, bestIdx = 0;
+  let acc = 0;
+  const STEP_APPROX = 10; // каждый 10-й сегмент для скорости
+  for (let i = 0; i < coords.length; i++) {
+    const c = coords[i];
+    const d = haversine(lat, lng, c.lat, c.lng);
+    if (d < minDist) { minDist = d; bestIdx = i; distAlong = acc; }
+    if (i > 0) acc += haversine(coords[i - 1].lat, coords[i - 1].lng, c.lat, c.lng);
+  }
+  return { distFromRoute: minDist, distAlong, bestIdx };
+}
+
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = (d) => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/* ========== POI (светофоры, камеры) ========== */
 async function loadRoutePOI(route) {
   if (routePOILayer) { map.removeLayer(routePOILayer); routePOILayer = null; }
   routePOILayer = L.layerGroup().addTo(map);
-
   const coords = route.coordinates;
   if (!coords?.length) return;
   const lats = coords.map(c => c.lat), lngs = coords.map(c => c.lng);
   const bbox = `${Math.min(...lats)},${Math.min(...lngs)},${Math.max(...lats)},${Math.max(...lngs)}`;
-
-  const query = `
-    [out:json][timeout:25];
-    (
-      node["highway"="traffic_signals"](${bbox});
-      node["highway"="speed_camera"](${bbox});
-      node["enforcement"="speed_camera"](${bbox});
-    );
-    out body;
-  `;
+  const query = `[out:json][timeout:25];(node["highway"="traffic_signals"](${bbox});node["highway"="speed_camera"](${bbox});node["enforcement"="speed_camera"](${bbox}););out body;`;
   try {
     const res = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      body: "data=" + encodeURIComponent(query),
+      method: "POST", body: "data=" + encodeURIComponent(query),
       headers: { "Content-Type": "application/x-www-form-urlencoded" }
     });
     const data = await res.json();
     data.elements.forEach(el => {
       const isCamera = el.tags?.enforcement === "speed_camera" || el.tags?.highway === "speed_camera";
-      const icon = L.divIcon({
-        html: `<div class="poi-marker ${isCamera ? "poi-camera" : "poi-signal"}">${isCamera ? "📷" : "🚦"}</div>`,
-        className: "", iconSize: [22, 22], iconAnchor: [11, 11]
-      });
-      L.marker([el.lat, el.lon], { icon })
-        .bindPopup(isCamera ? "📷 Камера" : "🚦 Светофор")
-        .addTo(routePOILayer);
+      const icon = L.divIcon({ html: `<div class="poi-marker ${isCamera ? "poi-camera" : "poi-signal"}">${isCamera ? "📷" : "🚦"}</div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] });
+      L.marker([el.lat, el.lon], { icon }).bindPopup(isCamera ? "📷 Камера" : "🚦 Светофор").addTo(routePOILayer);
     });
-    console.log("[MMaps] POI найдено:", data.elements.length);
   } catch (e) { console.warn("[MMaps] Overpass error:", e); }
 }
 
 function stopRoute() {
   if (routingControl) { map.removeControl(routingControl); routingControl = null; }
   if (routePOILayer) { map.removeLayer(routePOILayer); routePOILayer = null; }
+  stopFollow(); stopSpeak();
+  currentRoute = null; currentRouteSteps = []; currentStepIndex = -1;
   $("routePanel").classList.remove("visible");
 }
 
@@ -1191,6 +1448,53 @@ function resizeImage(file, size, quality = 0.8) {
     reader.onerror = () => reject(new Error("Ошибка чтения"));
     reader.readAsDataURL(file);
   });
+}
+
+/* ========== ОФЛАЙН-КАРТА ========== */
+async function downloadCurrentArea() {
+  if (!lastMeLocation) { showToast("Сначала определите местоположение"); return; }
+  if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) {
+    showToast("Service Worker не готов");
+    return;
+  }
+  const zoom = Math.min(map.getZoom(), 16);
+  const radiusM = 1500; // 1.5 км вокруг
+  const center = map.getCenter();
+  const tiles = computeTileList(center.lat, center.lng, radiusM, zoom);
+  if (tiles.length > 500) { showToast("Слишком большой район, уменьшите масштаб"); return; }
+  tileCacheJob = Date.now().toString();
+  $("offlineInfo").textContent = `Скачивание: 0 / ${tiles.length}`;
+  navigator.serviceWorker.controller.postMessage({
+    type: "CACHE_TILES", jobId: tileCacheJob,
+    tiles: tiles.map(t => ({ url: `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png` }))
+  });
+}
+
+function computeTileList(lat, lng, radiusM, z) {
+  const tiles = [];
+  const tileSizeM = 40075016 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
+  const n = Math.ceil(radiusM / tileSizeM) + 1;
+  const centerTile = latLngToTile(lat, lng, z);
+  for (let dx = -n; dx <= n; dx++) {
+    for (let dy = -n; dy <= n; dy++) {
+      tiles.push({ z, x: centerTile.x + dx, y: centerTile.y + dy });
+    }
+  }
+  return tiles;
+}
+function latLngToTile(lat, lng, z) {
+  const n = Math.pow(2, z);
+  const x = Math.floor((lng + 180) / 360 * n);
+  const y = Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n);
+  return { x, y };
+}
+function clearOfflineMap() {
+  if (!navigator.serviceWorker?.controller) return;
+  navigator.serviceWorker.controller.postMessage({ type: "CLEAR_TILES" });
+}
+function refreshOfflineInfo() {
+  if (!navigator.serviceWorker?.controller) { $("offlineInfo").textContent = "SW не готов"; return; }
+  navigator.serviceWorker.controller.postMessage({ type: "COUNT_TILES" });
 }
 
 /* ========== НАВИГАЦИЯ ========== */
