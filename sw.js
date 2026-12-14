@@ -1,13 +1,10 @@
-// MMaps Service Worker
-const CACHE_VERSION = "mmaps-v1";
+const CACHE_VERSION = "mmaps-v2";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const TILES_CACHE = `${CACHE_VERSION}-tiles`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;
 
 const SHELL_ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.json",
+  "/", "/index.html", "/manifest.json",
   "/8dd70ef9f7dd11f181efca93816e8a23_1.jpeg"
 ];
 
@@ -22,29 +19,82 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => !k.startsWith(CACHE_VERSION))
-          .map((k) => caches.delete(k))
-      )
+      Promise.all(keys.filter((k) => !k.startsWith(CACHE_VERSION)).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
+});
+
+// === Обработка сообщений от страницы (скачивание района) ===
+self.addEventListener("message", async (event) => {
+  const msg = event.data;
+  if (!msg || typeof msg !== "object") return;
+
+  if (msg.type === "SKIP_WAITING") { self.skipWaiting(); return; }
+
+  if (msg.type === "CACHE_TILES") {
+    const { tiles, jobId } = msg;
+    const cache = await caches.open(TILES_CACHE);
+    let done = 0, failed = 0;
+    const total = tiles.length;
+
+    // Ограничиваем параллелизм
+    const CONCURRENCY = 6;
+    let idx = 0;
+    async function worker() {
+      while (idx < tiles.length) {
+        const t = tiles[idx++];
+        try {
+          const res = await fetch(t.url);
+          if (res.ok) { await cache.put(t.url, res.clone()); done++; }
+          else failed++;
+        } catch { failed++; }
+        if ((done + failed) % 10 === 0) {
+          const clients = await self.clients.matchAll();
+          clients.forEach(c => c.postMessage({
+            type: "CACHE_PROGRESS", jobId, done, failed, total
+          }));
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+
+    const clients = await self.clients.matchAll();
+    clients.forEach(c => c.postMessage({
+      type: "CACHE_DONE", jobId, done, failed, total
+    }));
+    return;
+  }
+
+  if (msg.type === "CLEAR_TILES") {
+    await caches.delete(TILES_CACHE);
+    const clients = await self.clients.matchAll();
+    clients.forEach(c => c.postMessage({ type: "TILES_CLEARED" }));
+    return;
+  }
+
+  if (msg.type === "COUNT_TILES") {
+    const cache = await caches.open(TILES_CACHE);
+    const keys = await cache.keys();
+    const clients = await self.clients.matchAll();
+    clients.forEach(c => c.postMessage({ type: "TILES_COUNT", count: keys.length }));
+    return;
+  }
 });
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // API — не кэшируем
   if (
     url.hostname.includes("firestore.googleapis.com") ||
     url.hostname.includes("identitytoolkit.googleapis.com") ||
     url.hostname.includes("securetoken.googleapis.com") ||
     url.hostname.includes("nominatim.openstreetmap.org") ||
-    url.hostname.includes("dicebear.com")
+    url.hostname.includes("dicebear.com") ||
+    url.hostname.includes("router.project-osrm.org") ||
+    url.hostname.includes("overpass-api.de")
   ) return;
 
-  // Тайлы OSM — cache-first
   if (url.hostname.includes("tile.openstreetmap.org")) {
     event.respondWith(
       caches.open(TILES_CACHE).then(async (cache) => {
@@ -62,7 +112,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // CDN — stale-while-revalidate
   if (
     url.hostname.includes("unpkg.com") ||
     url.hostname.includes("gstatic.com") ||
@@ -82,7 +131,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Всё остальное — network-first с фолбэком на кэш
   event.respondWith(
     fetch(req)
       .then((res) => {
@@ -102,8 +150,4 @@ self.addEventListener("fetch", (event) => {
         return new Response("Офлайн", { status: 503 });
       })
   );
-});
-
-self.addEventListener("message", (event) => {
-  if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
