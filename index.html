@@ -21,7 +21,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* ============ ТЕМЫ ============ */
   :root, [data-theme="dark"] {
     --bg-0: #0a0e14; --bg-1: #11161f; --bg-2: #1a212c;
     --glass: rgba(26,33,44,.72); --glass-hi: rgba(38,48,62,.85);
@@ -34,7 +33,6 @@
     --shadow-lg: 0 24px 70px rgba(0,0,0,.6);
     --shadow-md: 0 10px 30px rgba(0,0,0,.45);
     --tile-filter: saturate(.85) brightness(.94) contrast(1.04);
-    --map-tiles: url('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
   }
   [data-theme="light"] {
     --bg-0: #eef2f7; --bg-1: #ffffff; --bg-2: #e6ebf2;
@@ -56,21 +54,9 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overscroll-behavior: none; }
-  body {
-    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg-0); color: var(--text); overflow: hidden;
-    -webkit-font-smoothing: antialiased; user-select: none;
-    transition: background .3s ease, color .3s ease;
-  }
+  body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg-0); color: var(--text); overflow: hidden; -webkit-font-smoothing: antialiased; user-select: none; transition: background .3s ease, color .3s ease; }
 
-  /* SPLASH */
-  #splash {
-    position: fixed; inset: 0; z-index: 9999;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 20px; background: radial-gradient(ellipse at top left, #1a2740 0%, transparent 55%),
-      radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%), #0a0e14;
-    transition: opacity .35s ease, visibility .35s ease;
-  }
+  #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: radial-gradient(ellipse at top left, #1a2740 0%, transparent 55%), radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%), #0a0e14; transition: opacity .35s ease, visibility .35s ease; }
   #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .splash-logo { display: flex; align-items: center; gap: 12px; animation: splashPulse 1.6s ease-in-out infinite; }
   .splash-logo .logo-mark { width: 56px; height: 56px; border-radius: 16px; background: var(--grad-accent); display: grid; place-items: center; color: #0a0e14; font-weight: 800; font-size: 26px; box-shadow: 0 10px 34px rgba(110,168,255,.55); }
@@ -81,26 +67,10 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .splash-hint { font-size: 13px; color: #8a99b3; margin-top: 4px; }
 
-  /* TOAST */
-  #toast {
-    position: fixed; top: calc(20px + var(--safe-top)); left: 50%;
-    transform: translateX(-50%) translateY(-100px); z-index: 3000;
-    padding: 12px 20px; background: var(--glass-hi); border: 1px solid var(--line-hi);
-    border-radius: 12px; color: var(--text); font-size: 13px; font-weight: 500;
-    box-shadow: var(--shadow-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    opacity: 0; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
-    pointer-events: none; max-width: 90vw; text-align: center;
-  }
+  #toast { position: fixed; top: calc(20px + var(--safe-top)); left: 50%; transform: translateX(-50%) translateY(-100px); z-index: 3000; padding: 12px 20px; background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 12px; color: var(--text); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); opacity: 0; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease; pointer-events: none; max-width: 90vw; text-align: center; }
   #toast.visible { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-  /* AUTH */
-  #authScreen {
-    height: 100vh; display: none; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-    background: radial-gradient(ellipse at top left, #1a2740 0%, transparent 55%),
-      radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%), #0a0e14;
-    padding: 20px; padding-top: calc(20px + var(--safe-top)); padding-bottom: calc(20px + var(--safe-bottom));
-  }
+  #authScreen { height: 100vh; display: none; align-items: center; justify-content: center; position: relative; overflow: hidden; background: radial-gradient(ellipse at top left, #1a2740 0%, transparent 55%), radial-gradient(ellipse at bottom right, #2a1f40 0%, transparent 55%), #0a0e14; padding: 20px; padding-top: calc(20px + var(--safe-top)); padding-bottom: calc(20px + var(--safe-bottom)); }
   #authScreen.visible { display: flex; }
   #authScreen::before, #authScreen::after { content: ""; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .35; pointer-events: none; }
   #authScreen::before { width: 500px; height: 500px; background: radial-gradient(circle, #6ea8ff, transparent 70%); top: -180px; left: -120px; animation: floatA 14s ease-in-out infinite; }
@@ -125,7 +95,6 @@
   .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
   .err { min-height: 20px; margin-bottom: 10px; color: #ff9ba8; font-size: 13px; text-align: center; line-height: 1.4; word-break: break-word; }
 
-  /* APP */
   #app { display: none; height: 100vh; height: 100dvh; position: relative; }
   #map { position: absolute; inset: 0; filter: var(--tile-filter); transition: filter .4s ease; }
   #topbar { position: absolute; top: calc(12px + var(--safe-top)); left: 12px; right: 12px; z-index: 1000; display: flex; gap: 8px; }
@@ -139,15 +108,7 @@
   #searchBtn { right: 6px; width: 42px; height: 42px; border-radius: 10px; background: var(--grad-accent); color: #0a0e14; font-size: 16px; box-shadow: 0 4px 14px rgba(110,168,255,.4); }
   #menuBtn { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line-hi); background: var(--glass); color: var(--text); cursor: pointer; font-size: 20px; display: grid; place-items: center; box-shadow: var(--shadow-md); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 
-  /* Оффлайн-индикатор */
-  #offlineBadge {
-    position: absolute; top: calc(72px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-    z-index: 999; padding: 6px 14px; border-radius: 10px;
-    background: rgba(255,107,122,.15); border: 1px solid rgba(255,107,122,.4);
-    color: #ff9ba8; font-size: 12px; font-weight: 600;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    display: none; align-items: center; gap: 6px;
-  }
+  #offlineBadge { position: absolute; top: calc(72px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 999; padding: 6px 14px; border-radius: 10px; background: rgba(255,107,122,.15); border: 1px solid rgba(255,107,122,.4); color: #ff9ba8; font-size: 12px; font-weight: 600; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: none; align-items: center; gap: 6px; }
   #offlineBadge.visible { display: flex; }
 
   #results { position: absolute; top: calc(74px + var(--safe-top)); left: 12px; right: 12px; z-index: 1000; background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 14px; max-height: 340px; overflow-y: auto; box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none; }
@@ -184,7 +145,6 @@
   .avatar-btn.primary { background: rgba(110,168,255,.12); border-color: rgba(110,168,255,.4); color: var(--accent-1); }
   .avatar-btn.danger { background: rgba(255,107,122,.08); border-color: rgba(255,107,122,.35); color: #ff9ba8; }
 
-  /* Настройки */
   .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; border-bottom: 1px solid var(--line); }
   .settings-row:last-child { border-bottom: none; }
   .settings-row .label { font-size: 14px; color: var(--text); }
@@ -218,14 +178,13 @@
   #bottomNav { position: absolute; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: linear-gradient(180deg, rgba(17,22,31,.95) 0%, rgba(10,14,20,.98) 100%); border-top: 1px solid var(--line-hi); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 1500; display: none; }
   [data-theme="light"] #bottomNav { background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(245,248,252,.98) 100%); }
   .nav-inner { display: flex; height: var(--nav-h); align-items: stretch; }
-  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit; padding: 8px 4px; }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit; padding: 8px 4px; position: relative; }
   .nav-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .nav-btn.active { color: var(--accent-1); }
   .nav-btn .badge { position: absolute; top: 6px; right: 22%; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; display: none; place-items: center; }
   .nav-btn .badge.visible { display: grid; }
 
-  /* Маршрут */
-  #routePanel { position: absolute; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); z-index: 1500; max-height: 34vh; overflow-y: auto; background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 16px; box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none; padding: 12px 14px; }
+  #routePanel { position: absolute; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); z-index: 1500; max-height: 40vh; overflow-y: auto; background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 16px; box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none; padding: 12px 14px; }
   #routePanel.visible { display: block; }
   #routePanel .route-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
   #routePanel .route-summary { font-size: 13px; font-weight: 700; color: var(--text); }
@@ -243,7 +202,12 @@
   .route-step .txt { flex: 1; line-height: 1.35; }
   .route-step .dist { color: var(--text-mute); font-size: 11px; white-space: nowrap; padding-top: 2px; }
 
-  /* Модалка подтверждения */
+  #routeWeather { display: none; font-size: 12px; color: var(--text-dim); margin-bottom: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(110,168,255,.08); border: 1px solid rgba(110,168,255,.2); line-height: 1.5; }
+  #routeWeather .weather-title { font-weight: 700; color: var(--text); margin-bottom: 6px; font-size: 13px; }
+  #routeWeather .weather-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  #routeWeather .weather-item { font-size: 12px; }
+  #routeWeather .weather-item b { color: var(--text); }
+
   #confirmModal { position: fixed; inset: 0; z-index: 4000; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   #confirmModal.visible { display: flex; }
   .confirm-box { width: 90%; max-width: 340px; background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%); border: 1px solid var(--line-hi); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-lg); animation: rise .25s ease; }
@@ -254,7 +218,6 @@
   .confirm-box .btn-no { background: rgba(255,255,255,.08); color: var(--text-dim); }
   .confirm-box .btn-yes { background: var(--grad-accent); color: #0a0e14; }
 
-  /* Маркеры */
   .friend-marker { position: relative; }
   .friend-marker .ring { position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(from 0deg, #6ea8ff, #9b7bff, #38e2c8, #6ea8ff); animation: spin 4s linear infinite; filter: blur(1px); opacity: .8; }
   .friend-marker .inner { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-1); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.6); }
@@ -270,7 +233,6 @@
   .poi-camera { background: #ff6b7a; }
   .poi-signal { background: #ffb347; }
 
-  /* Анимации появления */
   @keyframes markerPop { 0%{transform:scale(0) translateY(20px);opacity:0} 70%{transform:scale(1.15) translateY(-4px);opacity:1} 100%{transform:scale(1) translateY(0);opacity:1} }
   .marker-pop { animation: markerPop .45s cubic-bezier(.2,.8,.2,1); }
   @keyframes ripple { 0%{transform:scale(1);opacity:.6} 100%{transform:scale(3);opacity:0} }
@@ -307,7 +269,7 @@
     #searchInput { padding: 15px 96px 15px 16px; font-size: 16px; }
     #searchBtn { width: 46px; height: 46px; }
     #results { top: calc(80px + var(--safe-top)); max-height: 50vh; }
-    #routePanel { bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); max-height: 30vh; }
+    #routePanel { bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); max-height: 38vh; }
   }
   @media (max-width: 400px) {
     .card { padding: 28px 22px; }
@@ -405,6 +367,20 @@
         </div>
         <div class="toggle" id="allowRequestsToggle"></div>
       </div>
+      <div class="settings-row">
+        <div>
+          <div class="label">Звуки</div>
+          <div class="sub">Уведомления и маршрут</div>
+        </div>
+        <div class="toggle" id="soundToggle"></div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="label">Вибрация</div>
+          <div class="sub">На Android-устройствах</div>
+        </div>
+        <div class="toggle" id="vibrationToggle"></div>
+      </div>
     </div>
 
     <div class="section">
@@ -449,6 +425,7 @@
         <button class="route-close" id="routeClose">×</button>
       </div>
     </div>
+    <div id="routeWeather"></div>
     <div id="routeSteps"></div>
   </div>
 
@@ -488,9 +465,36 @@
 <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
 
 <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}));
+  /* PWA: регистрация SW + install */
+  let swRegistrationPromise = null;
+
+  function registerSW() {
+    if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+    swRegistrationPromise = navigator.serviceWorker.register("/sw.js", { scope: "/" })
+      .then((reg) => {
+        console.log("[MMaps] SW registered:", reg.scope);
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          nw?.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              nw.postMessage({ type: "SKIP_WAITING" });
+            }
+          });
+        });
+        return reg;
+      })
+      .catch((err) => { console.warn("[MMaps] SW register failed:", err); return null; });
+    return swRegistrationPromise;
   }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", registerSW);
+    // когда контроллер меняется — уведомим страницу
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      window.dispatchEvent(new CustomEvent("mmaps:sw-controller-change"));
+    });
+  }
+
   let deferredPrompt = null;
   const installBtn = document.getElementById("installBtn");
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; installBtn.style.display = "block"; });
@@ -533,6 +537,8 @@ const EMAIL_DOMAIN = "mmaps.local";
 const LOGIN_REGEX = /^[a-z0-9_]{3,20}$/;
 const LOGIN_STORAGE_KEY = "mmaps_last_login";
 const THEME_STORAGE_KEY = "mmaps_theme";
+const SOUND_STORAGE_KEY = "mmaps_sounds";
+const VIBRATION_STORAGE_KEY = "mmaps_vibration";
 const AVATAR_SIZE = 256;
 const AVATAR_MAX_BYTES = 200 * 1024;
 const HEARTBEAT_INTERVAL = 30000;
@@ -566,6 +572,13 @@ let avatarUploading = false;
 let lastSearchAt = 0;
 let lastRerouteAt = 0;
 let tileCacheJob = null;
+let weatherTimer = null;
+let soundEnabled = true;
+let vibrationEnabled = true;
+let audioCtx = null;
+let swReady = null;      // Promise<ServiceWorkerRegistration>
+let swController = null; // ServiceWorker, готовый принимать сообщения
+let swReadyHandled = false;
 
 /* ========== УТИЛИТЫ ========== */
 function logErr(where, e) {
@@ -598,6 +611,66 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/* ========== ЗВУКИ ========== */
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch { return null; }
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playSound(kind) {
+  if (!soundEnabled) return;
+  if (kind === "notify") {
+    tone(880, 0.12, 0.14, 0.0, "sine");
+    tone(1320, 0.15, 0.14, 0.14, "sine");
+  } else if (kind === "success") {
+    tone(660, 0.1, 0.13, 0.0, "sine");
+    tone(880, 0.1, 0.13, 0.1, "sine");
+    tone(1320, 0.15, 0.13, 0.2, "sine");
+  } else if (kind === "route") {
+    tone(440, 0.12, 0.12, 0.0, "triangle");
+    tone(660, 0.12, 0.12, 0.12, "triangle");
+    tone(880, 0.18, 0.13, 0.24, "triangle");
+  } else if (kind === "error") {
+    tone(300, 0.18, 0.14, 0.0, "square");
+    tone(200, 0.22, 0.14, 0.18, "square");
+  } else if (kind === "arrive") {
+    tone(660, 0.12, 0.13, 0.0, "sine");
+    tone(880, 0.12, 0.13, 0.12, "sine");
+    tone(1100, 0.12, 0.13, 0.24, "sine");
+    tone(1320, 0.25, 0.14, 0.36, "sine");
+  }
+}
+function tone(freq, dur, gainPeak, delay, type) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    const t0 = ctx.currentTime + delay;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(gainPeak, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+  } catch (e) { /* тихо */ }
+}
+function stopSound() {
+  if (audioCtx) try { audioCtx.close(); } catch {}
+  audioCtx = null;
+}
+
+/* ========== ВИБРАЦИЯ ========== */
+function vibrate(pattern) {
+  if (!vibrationEnabled) return;
+  if (!("vibrate" in navigator)) return;
+  try { navigator.vibrate(pattern); } catch {}
+}
+
 /* ========== ТЕМА ========== */
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
@@ -607,14 +680,21 @@ function applyTheme(theme) {
 function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch {}
-  if (saved === "light" || saved === "dark") {
-    applyTheme(saved);
-  } else {
+  if (saved === "light" || saved === "dark") applyTheme(saved);
+  else {
     const prefersLight = window.matchMedia?.("(prefers-color-scheme: light)").matches;
     applyTheme(prefersLight ? "light" : "dark");
   }
 }
 initTheme();
+
+/* ========== ЗВУКИ/ВИБРАЦИЯ — настройки ========== */
+function initSoundAndVibration() {
+  try { soundEnabled = localStorage.getItem(SOUND_STORAGE_KEY) !== "0"; } catch { soundEnabled = true; }
+  try { vibrationEnabled = localStorage.getItem(VIBRATION_STORAGE_KEY) !== "0"; } catch { vibrationEnabled = true; }
+  $("soundToggle")?.classList.toggle("on", soundEnabled);
+  $("vibrationToggle")?.classList.toggle("on", vibrationEnabled);
+}
 
 /* ========== ОНЛАЙН-СТАТУС ========== */
 function getOnlineStatus(lastSeen) {
@@ -625,13 +705,11 @@ function getOnlineStatus(lastSeen) {
   if (diff < 24*3600*1000) return { text: `был ${Math.round(diff/3600000)} ч назад`, cls: "", dot: "⚫", color: "#5d6b82" };
   return { text: `был ${Math.round(diff/86400000)} дн назад`, cls: "", dot: "⚫", color: "#5d6b82" };
 }
-
 function startHeartbeat() {
   stopHeartbeat();
   const beat = async () => {
     if (!auth.currentUser) return;
-    try { await updateDoc(doc(db, "users", currentUser.uid), { lastSeen: Date.now() }); }
-    catch (e) { /* тихо */ }
+    try { await updateDoc(doc(db, "users", currentUser.uid), { lastSeen: Date.now() }); } catch {}
   };
   beat();
   heartbeatId = setInterval(beat, HEARTBEAT_INTERVAL);
@@ -640,10 +718,8 @@ function stopHeartbeat() {
   if (heartbeatId) { clearInterval(heartbeatId); heartbeatId = null; }
 }
 
-/* ========== ОФФЛАЙН ========== */
-function updateOnlineUI() {
-  $("offlineBadge").classList.toggle("visible", !navigator.onLine);
-}
+/* ========== ОФФЛАЙН-ИНДИКАТОР ========== */
+function updateOnlineUI() { $("offlineBadge")?.classList.toggle("visible", !navigator.onLine); }
 window.addEventListener("online", updateOnlineUI);
 window.addEventListener("offline", updateOnlineUI);
 updateOnlineUI();
@@ -659,7 +735,6 @@ document.querySelectorAll(".tab").forEach(tab => {
     $("authErr").textContent = "";
   };
 });
-
 $("authBtn").onclick = async () => {
   const login = $("login").value.trim().toLowerCase();
   const password = $("password").value;
@@ -668,7 +743,6 @@ $("authBtn").onclick = async () => {
   if (!login || !password) return ($("authErr").textContent = "Заполните логин и пароль");
   if (!LOGIN_REGEX.test(login)) return ($("authErr").textContent = "Логин: a-z, 0-9, _ ; от 3 до 20 символов");
   if (authMode === "register" && !displayName) return ($("authErr").textContent = "Введите отображаемое имя");
-
   $("authBtn").disabled = true;
   const email = loginToEmail(login);
   try {
@@ -720,8 +794,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 function hideSplash() {
-  const s = $("splash");
-  if (!s) return;
+  const s = $("splash"); if (!s) return;
   s.classList.add("hidden");
   setTimeout(() => { s.style.display = "none"; }, 400);
 }
@@ -769,15 +842,39 @@ function initApp() {
     applyTheme(cur === "light" ? "dark" : "light");
   };
 
-  // Приватность
+  // Звуки + вибрация
+  initSoundAndVibration();
+  $("soundToggle").onclick = () => {
+    soundEnabled = !soundEnabled;
+    $("soundToggle").classList.toggle("on", soundEnabled);
+    try { localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? "1" : "0"); } catch {}
+    if (soundEnabled) playSound("success");
+  };
+  $("vibrationToggle").onclick = () => {
+    vibrationEnabled = !vibrationEnabled;
+    $("vibrationToggle").classList.toggle("on", vibrationEnabled);
+    try { localStorage.setItem(VIBRATION_STORAGE_KEY, vibrationEnabled ? "1" : "0"); } catch {}
+    if (vibrationEnabled) vibrate([50]);
+  };
+
   initPrivacyToggles();
 
-  // Офлайн-карта
+  // Офлайн
   $("downloadMapBtn").onclick = downloadCurrentArea;
   $("clearMapBtn").onclick = clearOfflineMap;
-  refreshOfflineInfo();
+  setTimeout(() => refreshOfflineInfo(), 1200);
 
-  // Слушаем SW-сообщения
+  // SW ready / controller change
+  window.addEventListener("mmaps:sw-controller-change", () => {
+    console.log("[MMaps] SW controller changed");
+    refreshOfflineInfo();
+  });
+  window.addEventListener("mmaps:sw-ready", () => {
+    console.log("[MMaps] SW ready");
+    refreshOfflineInfo();
+  });
+
+  // Сообщения от SW
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", (e) => {
       const msg = e.data;
@@ -803,7 +900,6 @@ function initApp() {
 function initPrivacyToggles() {
   $("shareLocationToggle").classList.toggle("on", currentUserData.shareLocation !== false);
   $("allowRequestsToggle").classList.toggle("on", currentUserData.allowRequests !== false);
-
   $("shareLocationToggle").onclick = async () => {
     const newVal = !$("shareLocationToggle").classList.contains("on");
     $("shareLocationToggle").classList.toggle("on", newVal);
@@ -847,6 +943,7 @@ function cleanupApp() {
   if (unsubscribeRequests) { unsubscribeRequests(); unsubscribeRequests = null; }
   stopHeartbeat();
   stopRoute();
+  stopWeather();
   stopVoice(); stopFollow();
   friendsMarkers = {};
   if (friendsLayer) friendsLayer.clearLayers();
@@ -867,33 +964,25 @@ function startLocationTracking() {
       const { latitude: lat, longitude: lng } = pos.coords;
       const prev = lastMeLocation;
       lastMeLocation = { lat, lng };
-
       if (!meMarker) {
         const icon = L.divIcon({ html: `<div class="me-marker"></div><div class="me-ripple"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] });
         meMarker = L.marker([lat, lng], { icon }).addTo(map).bindPopup("Вы здесь");
         map.setView([lat, lng], 15);
       } else meMarker.setLatLng([lat, lng]);
-
       if (currentUserData.shareLocation !== false && auth.currentUser) {
         try {
-          await updateDoc(doc(db, "users", currentUser.uid), {
-            location: { lat, lng }, lastSeen: Date.now()
-          });
+          await updateDoc(doc(db, "users", currentUser.uid), { location: { lat, lng }, lastSeen: Date.now() });
         } catch (e) { logErr("updateLocation", e); }
       }
       if (!userCity) detectUserCity(lat, lng);
-
-      // Следование по маршруту
-      if (followActive && currentRoute && prev) {
-        checkRouteProgress(lat, lng);
-      }
+      if (followActive && currentRoute && prev) checkRouteProgress(lat, lng);
     },
     (err) => console.warn("geo error:", err.message),
     { enableHighAccuracy: true, maximumAge: 8000, timeout: 15000 }
   );
 }
 
-/* ========== ОПРЕДЕЛЕНИЕ ГОРОДА ========== */
+/* ========== ГОРОД ========== */
 async function detectUserCity(lat, lng) {
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1`;
@@ -978,11 +1067,7 @@ async function handleAddFriend() {
     const friendUid = snap.docs[0].id;
     const friendData = snap.docs[0].data();
 
-    if (friendData.allowRequests === false) {
-      msg.style.color = "#ff9ba8";
-      msg.textContent = "Пользователь не принимает заявки";
-      return;
-    }
+    if (friendData.allowRequests === false) { msg.style.color = "#ff9ba8"; msg.textContent = "Пользователь не принимает заявки"; return; }
     if ((currentUserData.friends || []).includes(friendUid)) { msg.style.color = "#ff9ba8"; msg.textContent = "Уже в друзьях"; return; }
 
     const incomingId = `${friendUid}_${currentUser.uid}`;
@@ -995,9 +1080,7 @@ async function handleAddFriend() {
     }
     const reqId = `${currentUser.uid}_${friendUid}`;
     const existing = await getDoc(doc(db, "friend_requests", reqId));
-    if (existing.exists() && existing.data().status === "pending") {
-      msg.style.color = "#ff9ba8"; msg.textContent = "Заявка уже отправлена"; return;
-    }
+    if (existing.exists() && existing.data().status === "pending") { msg.style.color = "#ff9ba8"; msg.textContent = "Заявка уже отправлена"; return; }
     await setDoc(doc(db, "friend_requests", reqId), {
       from: currentUser.uid, to: friendUid,
       fromUsername: currentUserData.username || "",
@@ -1008,12 +1091,15 @@ async function handleAddFriend() {
     msg.style.color = "#4ade80";
     msg.textContent = "✓ Заявка отправлена — ждём подтверждения";
     $("friendLogin").value = "";
+    playSound("notify");
+    vibrate([60, 40, 60]);
   } catch (e) { logErr("addFriend", e); msg.style.color = "#ff9ba8"; msg.textContent = humanErr(e, "Ошибка"); }
 }
 
 function subscribeToRequests() {
   if (unsubscribeRequests) unsubscribeRequests();
   if (!currentUser) return;
+  let lastCount = 0;
   const q = query(collection(db, "friend_requests"), where("to", "==", currentUser.uid), where("status", "==", "pending"));
   unsubscribeRequests = onSnapshot(q,
     (snap) => {
@@ -1024,6 +1110,11 @@ function subscribeToRequests() {
       const count = snap.size;
       badge.textContent = count;
       badge.classList.toggle("visible", count > 0);
+      if (count > lastCount && lastCount >= 0 && snap.size > 0 && lastCount !== 0) {
+        playSound("notify");
+        vibrate([100, 50, 100]);
+      }
+      lastCount = count;
       if (!count) { section.style.display = "none"; return; }
       section.style.display = "block";
       snap.forEach(d => {
@@ -1065,12 +1156,15 @@ async function acceptFriendRequest(reqId) {
       subscribeToFriends();
     }
     showToast("✓ Заявка принята");
+    playSound("success");
+    vibrate([80, 40, 80]);
   } catch (e) { logErr("acceptRequest", e); showToast(humanErr(e, "Ошибка")); }
 }
 async function declineFriendRequest(reqId) {
   try {
     await updateDoc(doc(db, "friend_requests", reqId), { status: "declined", declinedAt: serverTimestamp() });
     showToast("Заявка отклонена");
+    playSound("error");
   } catch (e) { logErr("declineRequest", e); }
 }
 
@@ -1081,10 +1175,7 @@ function subscribeToFriends() {
   friendsLayer.clearLayers();
   $("friendsList").innerHTML = "";
   const friends = currentUserData.friends || [];
-  if (!friends.length) {
-    $("friendsList").innerHTML = `<div class="empty-note">Пока нет друзей<br>Добавьте по логину</div>`;
-    return;
-  }
+  if (!friends.length) { $("friendsList").innerHTML = `<div class="empty-note">Пока нет друзей<br>Добавьте по логину</div>`; return; }
   const chunks = [];
   for (let i = 0; i < friends.length; i += 10) chunks.push(friends.slice(i, i + 10));
   const unsubs = chunks.map(chunk => {
@@ -1098,10 +1189,8 @@ function subscribeToFriends() {
 }
 
 function renderFriend(uid, data) {
-  // Показывать локацию только если друг разрешил
   const showLocation = data.shareLocation !== false && data.location;
   const online = getOnlineStatus(data.lastSeen);
-
   let item = document.getElementById("friend_" + uid);
   if (!item) {
     item = document.createElement("div");
@@ -1133,13 +1222,11 @@ function renderFriend(uid, data) {
     const dotEl = $("dot_" + uid);
     if (dotEl) { dotEl.style.background = online.color; dotEl.style.color = online.color; }
   }
-
   const st = $("status_" + uid);
   if (st) {
     st.innerHTML = `<span style="color:${online.color}">${online.dot} ${online.text}</span> · @${escapeHtml(data.username || "—")} · ${showLocation ? "на карте" : "скрыт"}`;
     st.className = "status" + (online.cls ? " " + online.cls : "");
   }
-
   if (showLocation) {
     const icon = L.divIcon({
       html: `<div class="friend-marker ${online.cls === "online" ? "friend-online" : ""}">
@@ -1204,7 +1291,7 @@ function startRoute(fromLat, fromLng, toLat, toLng) {
     }
   }).addTo(map);
 
-  routingControl.on("routingerror", (e) => { console.error("[MMaps] routing error:", e); showToast("Не удалось построить маршрут"); });
+  routingControl.on("routingerror", (e) => { console.error("[MMaps] routing error:", e); showToast("Не удалось построить маршрут"); playSound("error"); });
   routingControl.on("routesfound", (e) => {
     const route = e.routes[0];
     if (!route) return;
@@ -1217,10 +1304,10 @@ function startRoute(fromLat, fromLng, toLat, toLng) {
     renderRouteSteps(route);
     $("routePanel").classList.add("visible");
     loadRoutePOI(route);
-
-    if (voiceEnabled && currentRouteSteps[0]) {
-      speakInstruction(currentRouteSteps[0]);
-    }
+    loadRouteWeather(route);
+    if (voiceEnabled && currentRouteSteps[0]) speakInstruction(currentRouteSteps[0]);
+    playSound("route");
+    vibrate([80, 40, 80]);
   });
 }
 
@@ -1237,7 +1324,6 @@ function renderRouteSteps(route) {
     box.appendChild(div);
   });
 }
-
 function maneuverIcon(type, modifier) {
   if (type === "depart") return "🚗";
   if (type === "arrive") return "🏁";
@@ -1259,9 +1345,7 @@ function toggleVoice() {
   $("routeVoiceBtn").classList.toggle("on", voiceEnabled);
   $("routeVoiceBtn").textContent = voiceEnabled ? "🔊" : "🔇";
   if (!voiceEnabled) stopSpeak();
-  else if (currentRouteSteps[currentStepIndex] || currentRouteSteps[0]) {
-    speakInstruction(currentRouteSteps[currentStepIndex] || currentRouteSteps[0]);
-  }
+  else if (currentRouteSteps[currentStepIndex] || currentRouteSteps[0]) speakInstruction(currentRouteSteps[currentStepIndex] || currentRouteSteps[0]);
 }
 function speakInstruction(step) {
   if (!voiceEnabled || !step) return;
@@ -1270,14 +1354,10 @@ function speakInstruction(step) {
   const text = step.text || "";
   if (!text) return;
   const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "ru-RU";
-  utter.rate = 1.05;
-  utter.pitch = 1.0;
+  utter.lang = "ru-RU"; utter.rate = 1.05; utter.pitch = 1.0;
   speechSynthesis.speak(utter);
 }
-function stopSpeak() {
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
-}
+function stopSpeak() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 
 /* ========== СЛЕДОВАНИЕ ========== */
 function toggleFollow() {
@@ -1286,7 +1366,7 @@ function toggleFollow() {
   followActive = true;
   $("routeFollowBtn").classList.add("on");
   $("routeFollowBtn").textContent = "⏸";
-  if (!voiceEnabled) toggleVoice(); // Автовключение голоса
+  if (!voiceEnabled) toggleVoice();
   showToast("Следование по маршруту начато", 3000);
 }
 function stopFollow() {
@@ -1294,43 +1374,38 @@ function stopFollow() {
   $("routeFollowBtn").classList.remove("on");
   $("routeFollowBtn").textContent = "▶";
 }
-
 function checkRouteProgress(lat, lng) {
   if (!currentRoute || !currentRouteSteps.length) return;
-
-  // Находим ближайшую точку на маршруте
   const nearest = findNearestOnRoute(lat, lng);
   if (!nearest) return;
-
-  // Определяем текущий шаг
-  let acc = 0;
-  let newStepIndex = 0;
+  let acc = 0, newStepIndex = 0;
   for (let i = 0; i < currentRouteSteps.length; i++) {
     acc += currentRouteSteps[i].distance || 0;
     if (nearest.distAlong <= acc) { newStepIndex = i; break; }
     newStepIndex = i;
   }
-
   if (newStepIndex !== currentStepIndex) {
     currentStepIndex = newStepIndex;
-    // Подсвечиваем
     document.querySelectorAll(".route-step").forEach((el, i) => {
       el.classList.toggle("current", i === currentStepIndex);
       el.classList.toggle("done", i < currentStepIndex);
     });
-    // Прокручиваем к текущему шагу
     const cur = $("step_" + currentStepIndex);
     cur?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    // Озвучка
     speakInstruction(currentRouteSteps[currentStepIndex]);
+    // Прибытие
+    if (newStepIndex === currentRouteSteps.length - 1) {
+      playSound("arrive");
+      vibrate([200, 100, 200]);
+    } else {
+      playSound("notify");
+      vibrate([60, 40, 60]);
+    }
   }
-
-  // Если сильно отклонились от маршрута — пересчёт
   if (nearest.distFromRoute > REROUTE_THRESHOLD_M) {
     const now = Date.now();
     if (now - lastRerouteAt > 10000) {
       lastRerouteAt = now;
-      const lastStep = currentRouteSteps[currentRouteSteps.length - 1];
       const lastCoord = currentRoute.coordinates[currentRoute.coordinates.length - 1];
       if (lastCoord) {
         console.log("[MMaps] Пересчёт маршрута");
@@ -1339,13 +1414,10 @@ function checkRouteProgress(lat, lng) {
     }
   }
 }
-
 function findNearestOnRoute(lat, lng) {
   if (!currentRoute?.coordinates?.length) return null;
   const coords = currentRoute.coordinates;
-  let minDist = Infinity, distAlong = 0, bestIdx = 0;
-  let acc = 0;
-  const STEP_APPROX = 10; // каждый 10-й сегмент для скорости
+  let minDist = Infinity, distAlong = 0, bestIdx = 0, acc = 0;
   for (let i = 0; i < coords.length; i++) {
     const c = coords[i];
     const d = haversine(lat, lng, c.lat, c.lng);
@@ -1354,13 +1426,69 @@ function findNearestOnRoute(lat, lng) {
   }
   return { distFromRoute: minDist, distAlong, bestIdx };
 }
-
 function haversine(lat1, lng1, lat2, lng2) {
-  const R = 6371000;
-  const toRad = (d) => d * Math.PI / 180;
+  const R = 6371000, toRad = (d) => d * Math.PI / 180;
   const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
   const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2)**2;
   return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/* ========== ПОГОДА (Open-Meteo) ========== */
+async function loadRouteWeather(route) {
+  const box = $("routeWeather");
+  if (!box || !route?.coordinates?.length) return;
+  const start = route.coordinates[0];
+  const end = route.coordinates[route.coordinates.length - 1];
+  const mid = route.coordinates[Math.floor(route.coordinates.length / 2)];
+  const points = [{ label: "🚦 Старт", p: start }, { label: "🛣 Середина", p: mid }, { label: "🏁 Финиш", p: end }];
+  box.innerHTML = `<div class="weather-title">Погода на маршруте</div><div style="font-size:11px;color:var(--text-mute)">Загрузка...</div>`;
+  box.style.display = "block";
+  try {
+    const results = [];
+    for (const pt of points) {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${pt.p.lat}&longitude=${pt.p.lng}&current=temperature_2m,weather_code,wind_speed_10m&hourly=precipitation_probability&forecast_days=1&timezone=auto`;
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        results.push({
+          label: pt.label,
+          temp: data.current?.temperature_2m,
+          code: data.current?.weather_code,
+          wind: data.current?.wind_speed_10m,
+          precip: data.hourly?.precipitation_probability?.slice(0, 6) || []
+        });
+      } catch (e) { console.warn("[MMaps] weather point error:", e); }
+    }
+    if (!results.length) { box.style.display = "none"; return; }
+    const rows = results.map(r => {
+      const icon = weatherIcon(r.code);
+      const temp = r.temp != null ? `${Math.round(r.temp)}°C` : "—";
+      const wind = r.wind != null ? `💨 ${Math.round(r.wind)} м/с` : "";
+      const rain = r.precip?.length ? `☔ ${Math.max(...r.precip.slice(0, 4))}%` : "";
+      return `<div class="weather-item"><b>${r.label}:</b> ${icon} ${temp} ${wind} ${rain}</div>`;
+    }).join("");
+    box.innerHTML = `<div class="weather-title">Погода на маршруте</div><div class="weather-row">${rows}</div>`;
+  } catch (e) {
+    console.warn("[MMaps] weather error:", e);
+    box.style.display = "none";
+  }
+}
+function weatherIcon(code) {
+  if (code == null) return "🌡";
+  if (code === 0) return "☀️";
+  if (code <= 3) return "⛅";
+  if (code >= 45 && code <= 48) return "🌫";
+  if (code >= 51 && code <= 67) return "🌧";
+  if (code >= 71 && code <= 77) return "❄️";
+  if (code >= 80 && code <= 82) return "🌦";
+  if (code >= 95) return "⛈";
+  return "🌡";
+}
+function stopWeather() {
+  if (weatherTimer) { clearInterval(weatherTimer); weatherTimer = null; }
+  const box = $("routeWeather");
+  if (box) { box.style.display = "none"; box.innerHTML = ""; }
 }
 
 /* ========== POI (светофоры, камеры) ========== */
@@ -1389,7 +1517,7 @@ async function loadRoutePOI(route) {
 function stopRoute() {
   if (routingControl) { map.removeControl(routingControl); routingControl = null; }
   if (routePOILayer) { map.removeLayer(routePOILayer); routePOILayer = null; }
-  stopFollow(); stopSpeak();
+  stopFollow(); stopSpeak(); stopWeather();
   currentRoute = null; currentRouteSteps = []; currentStepIndex = -1;
   $("routePanel").classList.remove("visible");
 }
@@ -1410,6 +1538,7 @@ async function handleAvatarChange(e) {
     $("myAvatar").src = dataUrl;
     $("avatarDeleteBtn").style.display = "flex";
     showToast("✓ Аватар обновлён");
+    playSound("success");
   } catch (err) { logErr("avatar", err); showToast(humanErr(err, "Не удалось сохранить")); }
   finally { avatarUploading = false; setAvatarUploading(false); }
 }
@@ -1450,36 +1579,78 @@ function resizeImage(file, size, quality = 0.8) {
   });
 }
 
-/* ========== ОФЛАЙН-КАРТА ========== */
+/* ========== ОФЛАЙН-КАРТА (исправлено) ========== */
+async function swGetReady() {
+  if (swReady) return swReady;
+  if (!("serviceWorker" in navigator)) return null;
+  try {
+    swReady = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))
+    ]);
+    return swReady;
+  } catch (e) {
+    console.warn("[MMaps] SW ready timeout:", e);
+    return null;
+  }
+}
+
+async function swGetController() {
+  if (swController) return swController;
+  const reg = await swGetReady();
+  if (!reg) return null;
+  if (reg.active) { swController = reg.active; return swController; }
+  return null;
+}
+
+async function sendToSW(message) {
+  const ctrl = await swGetController();
+  if (!ctrl) return false;
+  try { ctrl.postMessage(message); return true; }
+  catch (e) { console.warn("[MMaps] SW postMessage failed:", e); swController = null; return false; }
+}
+
+async function ensureSwReadyWithUI() {
+  const ctrl = await swGetController();
+  if (ctrl) return true;
+  // Пробуем ещё раз через 500 мс
+  await new Promise(r => setTimeout(r, 500));
+  const ctrl2 = await swGetController();
+  return !!ctrl2;
+}
+
 async function downloadCurrentArea() {
   if (!lastMeLocation) { showToast("Сначала определите местоположение"); return; }
-  if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) {
-    showToast("Service Worker не готов");
+  $("offlineInfo").textContent = "Подготовка SW...";
+  const ok = await ensureSwReadyWithUI();
+  if (!ok) {
+    $("offlineInfo").textContent = "SW ещё не готов";
+    showToast("Service Worker ещё не готов. Повторите через пару секунд.");
     return;
   }
   const zoom = Math.min(map.getZoom(), 16);
-  const radiusM = 1500; // 1.5 км вокруг
+  const radiusM = 1500;
   const center = map.getCenter();
   const tiles = computeTileList(center.lat, center.lng, radiusM, zoom);
-  if (tiles.length > 500) { showToast("Слишком большой район, уменьшите масштаб"); return; }
+  if (tiles.length > 600) { showToast("Слишком большой район — уменьшите масштаб"); return; }
   tileCacheJob = Date.now().toString();
   $("offlineInfo").textContent = `Скачивание: 0 / ${tiles.length}`;
-  navigator.serviceWorker.controller.postMessage({
+  const sent = await sendToSW({
     type: "CACHE_TILES", jobId: tileCacheJob,
     tiles: tiles.map(t => ({ url: `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png` }))
   });
+  if (!sent) {
+    $("offlineInfo").textContent = "Не удалось связаться с SW";
+    showToast("Service Worker не отвечает");
+  }
 }
 
 function computeTileList(lat, lng, radiusM, z) {
   const tiles = [];
   const tileSizeM = 40075016 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
   const n = Math.ceil(radiusM / tileSizeM) + 1;
-  const centerTile = latLngToTile(lat, lng, z);
-  for (let dx = -n; dx <= n; dx++) {
-    for (let dy = -n; dy <= n; dy++) {
-      tiles.push({ z, x: centerTile.x + dx, y: centerTile.y + dy });
-    }
-  }
+  const c = latLngToTile(lat, lng, z);
+  for (let dx = -n; dx <= n; dx++) for (let dy = -n; dy <= n; dy++) tiles.push({ z, x: c.x + dx, y: c.y + dy });
   return tiles;
 }
 function latLngToTile(lat, lng, z) {
@@ -1488,13 +1659,17 @@ function latLngToTile(lat, lng, z) {
   const y = Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n);
   return { x, y };
 }
-function clearOfflineMap() {
-  if (!navigator.serviceWorker?.controller) return;
-  navigator.serviceWorker.controller.postMessage({ type: "CLEAR_TILES" });
+async function clearOfflineMap() {
+  const ok = await sendToSW({ type: "CLEAR_TILES" });
+  if (!ok) showToast("SW не готов");
 }
-function refreshOfflineInfo() {
-  if (!navigator.serviceWorker?.controller) { $("offlineInfo").textContent = "SW не готов"; return; }
-  navigator.serviceWorker.controller.postMessage({ type: "COUNT_TILES" });
+async function refreshOfflineInfo() {
+  $("offlineInfo").textContent = "Проверка SW...";
+  const ok = await sendToSW({ type: "COUNT_TILES" });
+  if (!ok) {
+    $("offlineInfo").textContent = "SW не готов — повторим...";
+    setTimeout(() => { if (!$("offlineInfo").textContent.includes("кэше")) refreshOfflineInfo(); }, 2000);
+  }
 }
 
 /* ========== НАВИГАЦИЯ ========== */
