@@ -2,19 +2,33 @@
   "name": "MMaps — Навигатор",
   "short_name": "MMaps",
   "description": "Навигатор с друзьями на карте",
-  "start_url": "/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a0e14",
   "theme_color": "#0a0e14",
   "lang": "ru",
+  "dir": "ltr",
+  "categories": ["navigation", "travel", "utilities"],
   "icons": [
+    {
+      "src": "8dd70ef9f7dd11f181efca93816e8a23_1.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
     {
       "src": "8dd70ef9f7dd11f181efca93816e8a23_1.jpeg",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "8dd70ef9f7dd11f181efca93816e8a23_1.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }
