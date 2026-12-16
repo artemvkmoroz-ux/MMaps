@@ -91,8 +91,9 @@
   .field input::placeholder { color: #5d6b82; }
   .field input:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14); background: rgba(10,14,20,.78); }
   .hint { font-size: 11px; color: #5d6b82; margin: -8px 0 14px 4px; line-height: 1.4; }
-  .btn-primary { width: 100%; padding: 16px; border: none; cursor: pointer; background: var(--grad-accent); color: #0a0e14; font-weight: 700; font-size: 16px; font-family: inherit; border-radius: 12px; box-shadow: 0 8px 26px rgba(110,168,255,.4); margin-top: 6px; }
-  .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { width: 100%; padding: 16px; border: none; cursor: pointer; background: var(--grad-accent); color: #0a0e14; font-weight: 700; font-size: 16px; font-family: inherit; border-radius: 12px; box-shadow: 0 8px 26px rgba(110,168,255,.4); margin-top: 6px; transition: transform .12s ease, box-shadow .18s ease; }
+  .btn-primary:active { transform: scale(.98); }
+  .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
   .err { min-height: 20px; margin-bottom: 10px; color: #ff9ba8; font-size: 13px; text-align: center; line-height: 1.4; word-break: break-word; }
 
   #app { display: none; height: 100vh; height: 100dvh; position: relative; }
@@ -112,10 +113,12 @@
   #offlineBadge.visible { display: flex; }
 
   #results { position: absolute; top: calc(74px + var(--safe-top)); left: 12px; right: 12px; z-index: 1000; background: var(--glass-hi); border: 1px solid var(--line-hi); border-radius: 14px; max-height: 340px; overflow-y: auto; box-shadow: var(--shadow-lg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: none; }
-  #results .item { padding: 14px 18px; cursor: pointer; font-size: 14px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+  #results .item { padding: 14px 18px; cursor: pointer; font-size: 14px; border-bottom: 1px solid var(--line); line-height: 1.4; transition: background .15s; }
   #results .item:last-child { border-bottom: none; }
+  #results .item:hover { background: rgba(110,168,255,.08); }
   #results .item .sub { font-size: 11px; color: var(--text-mute); margin-top: 3px; }
   #centerBtn { position: absolute; right: 14px; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom)); z-index: 999; width: 48px; height: 48px; border-radius: 50%; background: var(--glass-hi); color: var(--accent-1); border: 1px solid var(--line-hi); font-size: 20px; display: none; place-items: center; box-shadow: var(--shadow-md); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); cursor: pointer; }
+  #centerBtn:active { transform: scale(.95); }
 
   #panel { position: absolute; background: linear-gradient(180deg, rgba(26,33,44,.96) 0%, rgba(17,22,31,.98) 100%); border: 1px solid var(--line-hi); z-index: 2000; overflow-y: auto; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); top: 0; right: -400px; width: 380px; height: 100%; border-left: 1px solid var(--line-hi); padding: 24px 22px; transition: right .32s cubic-bezier(.4,0,.2,1); box-shadow: -12px 0 50px rgba(0,0,0,.7); }
   [data-theme="light"] #panel { background: linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(245,248,252,.98) 100%); }
@@ -123,7 +126,8 @@
   #panel::-webkit-scrollbar { width: 8px; }
   #panel::-webkit-scrollbar-thumb { background: rgba(110,168,255,.3); border-radius: 4px; }
   .sheet-handle { display: none; width: 44px; height: 5px; border-radius: 3px; background: var(--line-hi); margin: 0 auto 16px; }
-  .close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 10px; background: rgba(10,14,20,.6); border: 1px solid var(--line); color: var(--text-dim); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+  .close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 10px; background: rgba(10,14,20,.6); border: 1px solid var(--line); color: var(--text-dim); font-size: 20px; cursor: pointer; display: grid; place-items: center; transition: background .15s; }
+  .close:hover { background: rgba(255,107,122,.2); color: #ff9ba8; }
   [data-theme="light"] .close { background: rgba(255,255,255,.6); }
   .section { margin-bottom: 26px; }
   .section-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-mute); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
@@ -135,13 +139,15 @@
   .avatar-wrap.uploading img { opacity: .45; filter: blur(1px); }
   .avatar-spinner { position: absolute; inset: 0; display: none; place-items: center; }
   .avatar-wrap.uploading .avatar-spinner { display: grid; }
-  .avatar-edit-badge { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: var(--grad-accent); color: #0a0e14; display: grid; place-items: center; font-size: 15px; font-weight: 800; box-shadow: 0 4px 12px rgba(110,168,255,.5), 0 0 0 3px var(--bg-1); cursor: pointer; border: none; }
+  .avatar-edit-badge { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: var(--grad-accent); color: #0a0e14; display: grid; place-items: center; font-size: 15px; font-weight: 800; box-shadow: 0 4px 12px rgba(110,168,255,.5), 0 0 0 3px var(--bg-1); cursor: pointer; border: none; transition: transform .15s; }
+  .avatar-edit-badge:active { transform: scale(.92); }
   .profile .info { flex: 1; min-width: 0; }
   .profile .info b { display: block; font-size: 16px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
   .profile .info span { font-size: 12px; color: var(--accent-1); font-weight: 500; }
   .avatar-actions { display: flex; gap: 8px; margin-top: 10px; }
   .avatar-btn { padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .15s; border: 1px solid var(--line); background: rgba(10,14,20,.5); color: var(--text-dim); }
   [data-theme="light"] .avatar-btn { background: rgba(0,0,0,.03); }
+  .avatar-btn:active { transform: scale(.97); }
   .avatar-btn.primary { background: rgba(110,168,255,.12); border-color: rgba(110,168,255,.4); color: var(--accent-1); }
   .avatar-btn.danger { background: rgba(255,107,122,.08); border-color: rgba(255,107,122,.35); color: #ff9ba8; }
 
@@ -159,7 +165,8 @@
   [data-theme="light"] .friend-add input { background: rgba(0,0,0,.03); }
   .friend-add input::placeholder { color: var(--text-mute); }
   .friend-add input:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(110,168,255,.14); }
-  .friend-add button { width: 50px; height: 50px; padding: 0; border: none; border-radius: 11px; background: var(--grad-accent); color: #0a0e14; font-weight: 800; font-size: 22px; cursor: pointer; display: grid; place-items: center; }
+  .friend-add button { width: 50px; height: 50px; padding: 0; border: none; border-radius: 11px; background: var(--grad-accent); color: #0a0e14; font-weight: 800; font-size: 22px; cursor: pointer; display: grid; place-items: center; transition: transform .12s; }
+  .friend-add button:active { transform: scale(.95); }
   #addMsg { font-size: 12px; margin-top: 10px; min-height: 18px; line-height: 1.4; word-break: break-word; padding: 0 2px; }
 
   .friend-item { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; background: var(--grad-glass); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; transition: all .18s; }
@@ -171,14 +178,20 @@
   .friend-item .status { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
   .friend-item .status.online { color: var(--accent-3); }
   .friend-item .status.recent { color: #ffb347; }
+  .friend-item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .friend-item .actions button { width: 34px; height: 34px; border-radius: 9px; border: none; cursor: pointer; font-size: 14px; font-weight: 700; display: grid; place-items: center; transition: transform .12s; }
+  .friend-item .actions button:active { transform: scale(.92); }
+  .btn-accept { background: rgba(74,222,128,.18); color: #4ade80; border: 1px solid rgba(74,222,128,.35) !important; }
+  .btn-decline { background: rgba(255,107,122,.15); color: #ff9ba8; border: 1px solid rgba(255,107,122,.35) !important; }
 
   .empty-note { font-size: 13px; color: var(--text-mute); padding: 18px 4px; text-align: center; border: 1px dashed var(--line-hi); border-radius: 14px; background: rgba(10,14,20,.3); line-height: 1.6; }
-  #logoutBtn { width: 100%; padding: 14px; border: 1px solid rgba(255,107,122,.35); border-radius: 12px; background: linear-gradient(180deg, rgba(255,107,122,.15) 0%, rgba(255,107,122,.08) 100%); color: #ff8b96; font-weight: 700; font-size: 15px; font-family: inherit; cursor: pointer; }
+  #logoutBtn { width: 100%; padding: 14px; border: 1px solid rgba(255,107,122,.35); border-radius: 12px; background: linear-gradient(180deg, rgba(255,107,122,.15) 0%, rgba(255,107,122,.08) 100%); color: #ff8b96; font-weight: 700; font-size: 15px; font-family: inherit; cursor: pointer; transition: transform .12s; }
+  #logoutBtn:active { transform: scale(.98); }
 
   #bottomNav { position: absolute; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: linear-gradient(180deg, rgba(17,22,31,.95) 0%, rgba(10,14,20,.98) 100%); border-top: 1px solid var(--line-hi); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 1500; display: none; }
   [data-theme="light"] #bottomNav { background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(245,248,252,.98) 100%); }
   .nav-inner { display: flex; height: var(--nav-h); align-items: stretch; }
-  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit; padding: 8px 4px; position: relative; }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 11px; font-weight: 600; font-family: inherit; padding: 8px 4px; position: relative; transition: color .18s; }
   .nav-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .nav-btn.active { color: var(--accent-1); }
   .nav-btn .badge { position: absolute; top: 6px; right: 22%; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; display: none; place-items: center; }
@@ -191,6 +204,7 @@
   #routePanel .route-summary span { color: var(--accent-1); }
   #routePanel .route-actions { display: flex; gap: 6px; align-items: center; }
   .route-icon-btn { background: rgba(110,168,255,.15); border: 1px solid rgba(110,168,255,.35); color: var(--accent-1); width: 34px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 15px; display: grid; place-items: center; transition: all .15s; }
+  .route-icon-btn:active { transform: scale(.92); }
   .route-icon-btn.on { background: var(--grad-accent); color: #0a0e14; border-color: transparent; }
   #routePanel .route-close { background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; padding: 2px 8px; }
   .route-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13px; border-radius: 8px; transition: background .3s; }
@@ -212,9 +226,10 @@
   #confirmModal.visible { display: flex; }
   .confirm-box { width: 90%; max-width: 340px; background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%); border: 1px solid var(--line-hi); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-lg); animation: rise .25s ease; }
   .confirm-box h3 { font-size: 17px; margin-bottom: 8px; color: var(--text); }
-  .confirm-box p { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.45; }
+  .confirm-box p { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.45; word-break: break-word; }
   .confirm-box .btns { display: flex; gap: 10px; }
-  .confirm-box .btns button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer; }
+  .confirm-box .btns button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer; transition: transform .12s; }
+  .confirm-box .btns button:active { transform: scale(.97); }
   .confirm-box .btn-no { background: rgba(255,255,255,.08); color: var(--text-dim); }
   .confirm-box .btn-yes { background: var(--grad-accent); color: #0a0e14; }
 
@@ -303,7 +318,7 @@
     <div class="field"><input id="login" type="text" placeholder="Логин" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" /></div>
     <div class="hint">a-z, 0-9, _ ; от 3 до 20 символов</div>
     <div class="field"><input id="password" type="password" placeholder="Пароль" autocomplete="current-password" /></div>
-    <div class="field" id="nameField" style="display:none"><input id="name" type="text" placeholder="Отображаемое имя" /></div>
+    <div class="field" id="nameField" style="display:none"><input id="name" type="text" placeholder="Отображаемое имя" maxlength="50" /></div>
     <button class="btn-primary" id="authBtn">Войти</button>
   </div>
 </div>
@@ -481,6 +496,7 @@
             }
           });
         });
+        window.dispatchEvent(new CustomEvent("mmaps:sw-ready"));
         return reg;
       })
       .catch((err) => { console.warn("[MMaps] SW register failed:", err); return null; });
@@ -489,7 +505,6 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", registerSW);
-    // когда контроллер меняется — уведомим страницу
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       window.dispatchEvent(new CustomEvent("mmaps:sw-controller-change"));
     });
@@ -545,6 +560,8 @@ const HEARTBEAT_INTERVAL = 30000;
 const ONLINE_THRESHOLD = 2 * 60 * 1000;
 const RECENT_THRESHOLD = 60 * 60 * 1000;
 const REROUTE_THRESHOLD_M = 80;
+const MAX_TILES_PER_DOWNLOAD = 600;
+const NOMINATIM_MIN_INTERVAL = 1100;
 const loginToEmail = (l) => `${l.toLowerCase()}@${EMAIL_DOMAIN}`;
 const DEFAULT_AVATAR = (seed) => `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(seed || "user")}`;
 const $ = (id) => document.getElementById(id);
@@ -552,7 +569,7 @@ const $ = (id) => document.getElementById(id);
 /* ========== ГЛОБАЛЬНЫЕ ========== */
 let currentUser = null;
 let currentUserData = null;
-let map, meMarker, friendsLayer, routeLayer;
+let map, meMarker, friendsLayer, routeLayer, searchMarkersLayer;
 let friendsMarkers = {};
 let locationWatchId = null;
 let heartbeatId = null;
@@ -570,15 +587,17 @@ let voiceEnabled = false;
 let toastTimer = null;
 let avatarUploading = false;
 let lastSearchAt = 0;
+let lastCityDetectAt = 0;
 let lastRerouteAt = 0;
 let tileCacheJob = null;
 let weatherTimer = null;
 let soundEnabled = true;
 let vibrationEnabled = true;
 let audioCtx = null;
-let swReady = null;      // Promise<ServiceWorkerRegistration>
-let swController = null; // ServiceWorker, готовый принимать сообщения
-let swReadyHandled = false;
+let swReady = null;
+let swController = null;
+let windowListenersAttached = false;
+let searchInFlight = false;
 
 /* ========== УТИЛИТЫ ========== */
 function logErr(where, e) {
@@ -596,7 +615,8 @@ function humanErr(e, fallback) {
     "auth/weak-password": "Пароль минимум 6 символов.",
     "auth/invalid-email": "Некорректный логин.",
     "auth/network-request-failed": "Нет соединения с Firebase.",
-    "unavailable": "Firestore недоступен. Проверьте интернет."
+    "unavailable": "Firestore недоступен. Проверьте интернет.",
+    "already-exists": "Документ уже существует."
   };
   return map[code] || fallback || e?.message || "Неизвестная ошибка";
 }
@@ -709,7 +729,7 @@ function startHeartbeat() {
   stopHeartbeat();
   const beat = async () => {
     if (!auth.currentUser) return;
-    try { await updateDoc(doc(db, "users", currentUser.uid), { lastSeen: Date.now() }); } catch {}
+    try { await updateDoc(doc(db, "users", currentUser.uid), { lastSeen: Date.now(), updatedAt: Date.now() }); } catch {}
   };
   beat();
   heartbeatId = setInterval(beat, HEARTBEAT_INTERVAL);
@@ -735,29 +755,61 @@ document.querySelectorAll(".tab").forEach(tab => {
     $("authErr").textContent = "";
   };
 });
+
 $("authBtn").onclick = async () => {
   const login = $("login").value.trim().toLowerCase();
   const password = $("password").value;
   const displayName = $("name").value.trim();
   $("authErr").textContent = "";
-  if (!login || !password) return ($("authErr").textContent = "Заполните логин и пароль");
-  if (!LOGIN_REGEX.test(login)) return ($("authErr").textContent = "Логин: a-z, 0-9, _ ; от 3 до 20 символов");
-  if (authMode === "register" && !displayName) return ($("authErr").textContent = "Введите отображаемое имя");
+
+  if (!login || !password) {
+    $("authErr").textContent = "Заполните логин и пароль";
+    return;
+  }
+  if (!LOGIN_REGEX.test(login)) {
+    $("authErr").textContent = "Логин: a-z, 0-9, _ ; от 3 до 20 символов";
+    return;
+  }
+  if (password.length < 6) {
+    $("authErr").textContent = "Пароль минимум 6 символов";
+    return;
+  }
+  if (authMode === "register" && !displayName) {
+    $("authErr").textContent = "Введите отображаемое имя";
+    return;
+  }
+  if (authMode === "register" && displayName.length > 50) {
+    $("authErr").textContent = "Имя не должно превышать 50 символов";
+    return;
+  }
+
   $("authBtn").disabled = true;
+  $("authBtn").textContent = authMode === "register" ? "Создаём..." : "Входим...";
   const email = loginToEmail(login);
+
   try {
     if (authMode === "register") {
-      const dupQ = query(collection(db, "users"), where("username", "==", login));
-      const dupSnap = await getDocs(dupQ);
-      if (!dupSnap.empty) { $("authErr").textContent = "Этот логин уже занят"; return; }
+      // 1) Создаём пользователя в Firebase Auth
       const cred = await createUserWithEmailAndPassword(auth, email, password);
-      await setDoc(doc(db, "users", cred.user.uid), {
-        username: login, displayName,
-        avatar: DEFAULT_AVATAR(login),
-        location: null, friends: [],
-        shareLocation: true, allowRequests: true,
-        lastSeen: Date.now(), updatedAt: Date.now()
-      });
+
+      // 2) Сразу создаём документ в Firestore (пока сессия активна)
+      try {
+        await setDoc(doc(db, "users", cred.user.uid), {
+          username: login,
+          displayName,
+          avatar: DEFAULT_AVATAR(login),
+          friends: [],
+          shareLocation: true,
+          allowRequests: true,
+          lastSeen: Date.now(),
+          updatedAt: Date.now()
+        });
+      } catch (fsErr) {
+        // Если Firestore упал — удаляем Auth-пользователя, чтобы можно было повторить
+        logErr("register-firestore", fsErr);
+        try { await cred.user.delete(); } catch {}
+        throw fsErr;
+      }
       try { localStorage.setItem(LOGIN_STORAGE_KEY, login); } catch {}
     } else {
       await signInWithEmailAndPassword(auth, email, password);
@@ -766,8 +818,19 @@ $("authBtn").onclick = async () => {
   } catch (e) {
     logErr("auth", e);
     $("authErr").textContent = humanErr(e, "Ошибка входа");
-  } finally { $("authBtn").disabled = false; }
+  } finally {
+    $("authBtn").disabled = false;
+    $("authBtn").textContent = authMode === "register" ? "Зарегистрироваться" : "Войти";
+  }
 };
+
+// Enter в полях
+["login", "password", "name"].forEach(id => {
+  $(id)?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("authBtn").click();
+  });
+});
+
 try {
   const last = localStorage.getItem(LOGIN_STORAGE_KEY);
   if (last) { $("login").value = last; setTimeout(() => $("password").focus(), 100); }
@@ -793,6 +856,7 @@ onAuthStateChanged(auth, async (user) => {
     $("app").style.display = "none";
   }
 });
+
 function hideSplash() {
   const s = $("splash"); if (!s) return;
   s.classList.add("hidden");
@@ -812,6 +876,7 @@ function initApp() {
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
     friendsLayer = L.layerGroup().addTo(map);
     routeLayer = L.layerGroup().addTo(map);
+    searchMarkersLayer = L.layerGroup().addTo(map);
   }
   renderMyProfile();
   startLocationTracking();
@@ -824,7 +889,12 @@ function initApp() {
   $("searchBtn").onclick = doSearch;
   $("searchInput").onkeydown = (e) => { if (e.key === "Enter") doSearch(); };
   $("searchInput").oninput = (e) => $("clearBtn").classList.toggle("visible", e.target.value.length > 0);
-  $("clearBtn").onclick = () => { $("searchInput").value = ""; $("clearBtn").classList.remove("visible"); $("results").style.display = "none"; };
+  $("clearBtn").onclick = () => {
+    $("searchInput").value = "";
+    $("clearBtn").classList.remove("visible");
+    $("results").style.display = "none";
+    searchMarkersLayer?.clearLayers();
+  };
   $("avatarPickBtn").onclick = () => $("avatarInput").click();
   $("avatarEditBadge").onclick = () => $("avatarInput").click();
   $("avatarInput").onchange = handleAvatarChange;
@@ -836,13 +906,11 @@ function initApp() {
   $("routeVoiceBtn").onclick = toggleVoice;
   $("routeFollowBtn").onclick = toggleFollow;
 
-  // Тема
   $("themeToggle").onclick = () => {
     const cur = document.documentElement.getAttribute("data-theme");
     applyTheme(cur === "light" ? "dark" : "light");
   };
 
-  // Звуки + вибрация
   initSoundAndVibration();
   $("soundToggle").onclick = () => {
     soundEnabled = !soundEnabled;
@@ -859,37 +927,42 @@ function initApp() {
 
   initPrivacyToggles();
 
-  // Офлайн
   $("downloadMapBtn").onclick = downloadCurrentArea;
   $("clearMapBtn").onclick = clearOfflineMap;
   setTimeout(() => refreshOfflineInfo(), 1200);
 
-  // SW ready / controller change
-  window.addEventListener("mmaps:sw-controller-change", () => {
-    console.log("[MMaps] SW controller changed");
-    refreshOfflineInfo();
-  });
-  window.addEventListener("mmaps:sw-ready", () => {
-    console.log("[MMaps] SW ready");
-    refreshOfflineInfo();
-  });
-
-  // Сообщения от SW
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.addEventListener("message", (e) => {
-      const msg = e.data;
-      if (!msg || typeof msg !== "object") return;
-      if (msg.type === "CACHE_PROGRESS" && msg.jobId === tileCacheJob) {
-        $("offlineInfo").textContent = `Скачивание: ${msg.done + msg.failed} / ${msg.total}`;
-      }
-      if (msg.type === "CACHE_DONE" && msg.jobId === tileCacheJob) {
-        $("offlineInfo").textContent = `Готово: ${msg.done} тайлов (ошибок ${msg.failed})`;
-        tileCacheJob = null;
-        showToast(`✓ Скачано ${msg.done} тайлов`, 3000);
-      }
-      if (msg.type === "TILES_CLEARED") { $("offlineInfo").textContent = "Кэш пуст"; showToast("Офлайн-карта очищена"); }
-      if (msg.type === "TILES_COUNT") { $("offlineInfo").textContent = `В кэше: ${msg.count} тайлов`; }
+  if (!windowListenersAttached) {
+    windowListenersAttached = true;
+    window.addEventListener("mmaps:sw-controller-change", () => {
+      console.log("[MMaps] SW controller changed");
+      swController = null;
+      refreshOfflineInfo();
     });
+    window.addEventListener("mmaps:sw-ready", () => {
+      console.log("[MMaps] SW ready");
+      refreshOfflineInfo();
+    });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (e) => {
+        const msg = e.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "CACHE_PROGRESS" && msg.jobId === tileCacheJob) {
+          $("offlineInfo").textContent = `Скачивание: ${msg.done + msg.failed} / ${msg.total}`;
+        }
+        if (msg.type === "CACHE_DONE" && msg.jobId === tileCacheJob) {
+          $("offlineInfo").textContent = `Готово: ${msg.done} тайлов (ошибок ${msg.failed})`;
+          tileCacheJob = null;
+          showToast(`✓ Скачано ${msg.done} тайлов`, 3000);
+        }
+        if (msg.type === "TILES_CLEARED") {
+          $("offlineInfo").textContent = "Кэш пуст";
+          showToast("Офлайн-карта очищена");
+        }
+        if (msg.type === "TILES_COUNT") {
+          $("offlineInfo").textContent = `В кэше: ${msg.count} тайлов`;
+        }
+      });
+    }
   }
 
   document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => handleNav(btn.dataset.nav));
@@ -906,12 +979,12 @@ function initPrivacyToggles() {
     currentUserData.shareLocation = newVal;
     try {
       if (newVal) {
-        await updateDoc(doc(db, "users", currentUser.uid), { shareLocation: true });
+        await updateDoc(doc(db, "users", currentUser.uid), { shareLocation: true, updatedAt: Date.now() });
         if (!locationWatchId) startLocationTracking();
         showToast("Местоположение показывается друзьям");
       } else {
-        await updateDoc(doc(db, "users", currentUser.uid), { shareLocation: false, location: null });
-        if (locationWatchId) { navigator.geolocation.clearWatch(locationWatchId); locationWatchId = null; }
+        await updateDoc(doc(db, "users", currentUser.uid), { shareLocation: false, location: null, updatedAt: Date.now() });
+        stopLocationTracking();
         if (meMarker) { map.removeLayer(meMarker); meMarker = null; }
         showToast("Местоположение скрыто");
       }
@@ -922,13 +995,14 @@ function initPrivacyToggles() {
     $("allowRequestsToggle").classList.toggle("on", newVal);
     currentUserData.allowRequests = newVal;
     try {
-      await updateDoc(doc(db, "users", currentUser.uid), { allowRequests: newVal });
+      await updateDoc(doc(db, "users", currentUser.uid), { allowRequests: newVal, updatedAt: Date.now() });
       showToast(newVal ? "Приём заявок включён" : "Приём заявок выключен");
     } catch (e) { logErr("allowRequests", e); }
   };
 }
 
 function renderMyProfile() {
+  if (!currentUserData) return;
   $("myName").textContent = currentUserData.displayName || "Без имени";
   $("myEmail").textContent = "@" + (currentUserData.username || "—");
   const url = currentUserData.avatar || DEFAULT_AVATAR(currentUser.uid);
@@ -938,18 +1012,26 @@ function renderMyProfile() {
 }
 
 function cleanupApp() {
-  if (locationWatchId !== null) { navigator.geolocation.clearWatch(locationWatchId); locationWatchId = null; }
+  stopLocationTracking();
   if (unsubscribeFriends) { unsubscribeFriends(); unsubscribeFriends = null; }
   if (unsubscribeRequests) { unsubscribeRequests(); unsubscribeRequests = null; }
   stopHeartbeat();
   stopRoute();
   stopWeather();
-  stopVoice(); stopFollow();
+  stopVoice();
+  stopFollow();
   friendsMarkers = {};
   if (friendsLayer) friendsLayer.clearLayers();
+  if (searchMarkersLayer) searchMarkersLayer.clearLayers();
   if (meMarker) { map.removeLayer(meMarker); meMarker = null; }
   lastMeLocation = null;
   userCity = null;
+  tileCacheJob = null;
+  swController = null;
+  swReady = null;
+  lastSearchAt = 0;
+  lastCityDetectAt = 0;
+  lastRerouteAt = 0;
 }
 
 /* ========== ГЕОЛОКАЦИЯ ========== */
@@ -958,20 +1040,27 @@ function centerOnMe() {
   else showToast("Местоположение ещё не определено");
 }
 function startLocationTracking() {
-  if (!navigator.geolocation) return;
+  if (!navigator.geolocation || locationWatchId !== null) return;
   locationWatchId = navigator.geolocation.watchPosition(
     async (pos) => {
       const { latitude: lat, longitude: lng } = pos.coords;
       const prev = lastMeLocation;
       lastMeLocation = { lat, lng };
       if (!meMarker) {
-        const icon = L.divIcon({ html: `<div class="me-marker"></div><div class="me-ripple"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] });
+        const icon = L.divIcon({
+          html: `<div class="me-marker"></div><div class="me-ripple"></div>`,
+          className: "", iconSize: [22, 22], iconAnchor: [11, 11]
+        });
         meMarker = L.marker([lat, lng], { icon }).addTo(map).bindPopup("Вы здесь");
         map.setView([lat, lng], 15);
       } else meMarker.setLatLng([lat, lng]);
       if (currentUserData.shareLocation !== false && auth.currentUser) {
         try {
-          await updateDoc(doc(db, "users", currentUser.uid), { location: { lat, lng }, lastSeen: Date.now() });
+          await updateDoc(doc(db, "users", currentUser.uid), {
+            location: { lat, lng },
+            lastSeen: Date.now(),
+            updatedAt: Date.now()
+          });
         } catch (e) { logErr("updateLocation", e); }
       }
       if (!userCity) detectUserCity(lat, lng);
@@ -981,18 +1070,30 @@ function startLocationTracking() {
     { enableHighAccuracy: true, maximumAge: 8000, timeout: 15000 }
   );
 }
+function stopLocationTracking() {
+  if (locationWatchId !== null) {
+    navigator.geolocation.clearWatch(locationWatchId);
+    locationWatchId = null;
+  }
+}
 
 /* ========== ГОРОД ========== */
 async function detectUserCity(lat, lng) {
+  const now = Date.now();
+  if (now - lastCityDetectAt < 2000) return;
+  lastCityDetectAt = now;
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1`;
     const res = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!res.ok) return;
     const data = await res.json();
     const addr = data.address || {};
     const cityName = addr.city || addr.town || addr.village || addr.state || null;
     if (!cityName) return;
+    await new Promise(r => setTimeout(r, 1000));
     const sUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cityName)}&limit=1`;
     const sRes = await fetch(sUrl, { headers: { "Accept": "application/json" } });
+    if (!sRes.ok) return;
     const sData = await sRes.json();
     if (sData[0]?.boundingbox) {
       const [s, n, w, e] = sData[0].boundingbox.map(Number);
@@ -1004,11 +1105,14 @@ async function detectUserCity(lat, lng) {
 /* ========== ПОИСК ========== */
 async function doSearch() {
   const q = $("searchInput").value.trim();
-  if (!q) return;
-  const now = Date.now();
-  if (now - lastSearchAt < 1000) await new Promise(r => setTimeout(r, 1000 - (now - lastSearchAt)));
-  lastSearchAt = Date.now();
+  if (!q || searchInFlight) return;
+  searchInFlight = true;
   try {
+    const now = Date.now();
+    const wait = Math.max(0, NOMINATIM_MIN_INTERVAL - (now - lastSearchAt));
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    lastSearchAt = Date.now();
+
     let url = `https://nominatim.openstreetmap.org/search?format=json&limit=8&q=${encodeURIComponent(q)}`;
     if (userCity?.viewbox) {
       const [s, w, n, e] = userCity.viewbox;
@@ -1022,12 +1126,21 @@ async function doSearch() {
       data = await fRes.json();
     }
     showSearchResults(data);
-  } catch (e) { logErr("search", e); showSearchResults([]); }
+  } catch (e) {
+    logErr("search", e);
+    showSearchResults([]);
+  } finally {
+    searchInFlight = false;
+  }
 }
 function showSearchResults(list) {
   const box = $("results");
   box.innerHTML = "";
-  if (!list.length) { box.innerHTML = `<div class="item">Ничего не найдено</div>`; box.style.display = "block"; return; }
+  if (!list.length) {
+    box.innerHTML = `<div class="item">Ничего не найдено</div>`;
+    box.style.display = "block";
+    return;
+  }
   list.forEach(item => {
     const div = document.createElement("div");
     div.className = "item";
@@ -1036,8 +1149,10 @@ function showSearchResults(list) {
     div.innerHTML = `${escapeHtml(item.display_name)}${cityTag}`;
     div.onclick = () => {
       const lat = parseFloat(item.lat), lng = parseFloat(item.lon);
+      searchMarkersLayer?.clearLayers();
+      L.marker([lat, lng]).addTo(searchMarkersLayer)
+        .bindPopup(escapeHtml(item.display_name)).openPopup();
       map.setView([lat, lng], 16);
-      L.marker([lat, lng]).addTo(map).bindPopup(escapeHtml(item.display_name)).openPopup();
       box.style.display = "none";
       $("searchInput").value = item.display_name;
       $("clearBtn").classList.add("visible");
@@ -1048,7 +1163,9 @@ function showSearchResults(list) {
   box.style.display = "block";
 }
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("#results") && !e.target.closest(".search-wrap")) $("results").style.display = "none";
+  if (!e.target.closest("#results") && !e.target.closest(".search-wrap")) {
+    $("results").style.display = "none";
+  }
 });
 
 /* ========== ЗАЯВКИ В ДРУЗЬЯ ========== */
@@ -1057,112 +1174,173 @@ async function handleAddFriend() {
   const msg = $("addMsg");
   msg.textContent = "";
   if (!login) return;
-  if (!LOGIN_REGEX.test(login)) { msg.style.color = "#ff9ba8"; msg.textContent = "Некорректный логин"; return; }
-  if (login === (currentUserData.username || "").toLowerCase()) { msg.style.color = "#ff9ba8"; msg.textContent = "Это ваш собственный логин"; return; }
-  if (!auth.currentUser) { msg.style.color = "#ff9ba8"; msg.textContent = "Сессия истекла"; return; }
+  if (!LOGIN_REGEX.test(login)) {
+    msg.style.color = "#ff9ba8";
+    msg.textContent = "Некорректный логин";
+    return;
+  }
+  if (login === (currentUserData.username || "").toLowerCase()) {
+    msg.style.color = "#ff9ba8";
+    msg.textContent = "Это ваш собственный логин";
+    return;
+  }
+  if (!auth.currentUser) {
+    msg.style.color = "#ff9ba8";
+    msg.textContent = "Сессия истекла";
+    return;
+  }
   try {
     const q = query(collection(db, "users"), where("username", "==", login));
     const snap = await getDocs(q);
-    if (snap.empty) { msg.style.color = "#ff9ba8"; msg.textContent = "Пользователь не найден"; return; }
+    if (snap.empty) {
+      msg.style.color = "#ff9ba8";
+      msg.textContent = "Пользователь не найден";
+      return;
+    }
     const friendUid = snap.docs[0].id;
     const friendData = snap.docs[0].data();
 
-    if (friendData.allowRequests === false) { msg.style.color = "#ff9ba8"; msg.textContent = "Пользователь не принимает заявки"; return; }
-    if ((currentUserData.friends || []).includes(friendUid)) { msg.style.color = "#ff9ba8"; msg.textContent = "Уже в друзьях"; return; }
+    if (friendData.allowRequests !== true) {
+      msg.style.color = "#ff9ba8";
+      msg.textContent = "Пользователь не принимает заявки";
+      return;
+    }
+    if ((currentUserData.friends || []).includes(friendUid)) {
+      msg.style.color = "#ff9ba8";
+      msg.textContent = "Уже в друзьях";
+      return;
+    }
 
+    // Проверяем взаимную заявку (от него к нам)
     const incomingId = `${friendUid}_${currentUser.uid}`;
     const incomingSnap = await getDoc(doc(db, "friend_requests", incomingId));
     if (incomingSnap.exists() && incomingSnap.data().status === "pending") {
-      await acceptFriendRequest(incomingId);
-      msg.style.color = "#4ade80"; msg.textContent = "✓ Взаимная заявка — теперь вы друзья";
+      await acceptFriendRequest(incomingId, true);
+      msg.style.color = "#4ade80";
+      msg.textContent = "✓ Взаимная заявка — теперь вы друзья";
       $("friendLogin").value = "";
       return;
     }
+
+    // Проверяем, не отправляли ли мы уже
     const reqId = `${currentUser.uid}_${friendUid}`;
     const existing = await getDoc(doc(db, "friend_requests", reqId));
-    if (existing.exists() && existing.data().status === "pending") { msg.style.color = "#ff9ba8"; msg.textContent = "Заявка уже отправлена"; return; }
+    if (existing.exists() && existing.data().status === "pending") {
+      msg.style.color = "#ff9ba8";
+      msg.textContent = "Заявка уже отправлена";
+      return;
+    }
+
     await setDoc(doc(db, "friend_requests", reqId), {
-      from: currentUser.uid, to: friendUid,
+      from: currentUser.uid,
+      to: friendUid,
       fromUsername: currentUserData.username || "",
       fromDisplayName: currentUserData.displayName || "",
       fromAvatar: currentUserData.avatar || "",
-      status: "pending", createdAt: serverTimestamp()
+      status: "pending",
+      createdAt: serverTimestamp()
     });
     msg.style.color = "#4ade80";
     msg.textContent = "✓ Заявка отправлена — ждём подтверждения";
     $("friendLogin").value = "";
     playSound("notify");
     vibrate([60, 40, 60]);
-  } catch (e) { logErr("addFriend", e); msg.style.color = "#ff9ba8"; msg.textContent = humanErr(e, "Ошибка"); }
+  } catch (e) {
+    logErr("addFriend", e);
+    msg.style.color = "#ff9ba8";
+    msg.textContent = humanErr(e, "Ошибка");
+  }
 }
 
 function subscribeToRequests() {
   if (unsubscribeRequests) unsubscribeRequests();
   if (!currentUser) return;
-  let lastCount = 0;
-  const q = query(collection(db, "friend_requests"), where("to", "==", currentUser.uid), where("status", "==", "pending"));
-  unsubscribeRequests = onSnapshot(q,
-    (snap) => {
-      const list = $("requestsList");
-      const section = $("requestsSection");
-      const badge = $("reqBadge");
-      list.innerHTML = "";
-      const count = snap.size;
-      badge.textContent = count;
-      badge.classList.toggle("visible", count > 0);
-      if (count > lastCount && lastCount >= 0 && snap.size > 0 && lastCount !== 0) {
-        playSound("notify");
-        vibrate([100, 50, 100]);
-      }
-      lastCount = count;
-      if (!count) { section.style.display = "none"; return; }
-      section.style.display = "block";
-      snap.forEach(d => {
-        const data = d.data();
-        const item = document.createElement("div");
-        item.className = "friend-item";
-        item.innerHTML = `
-          <div class="friend-avatar-wrap">
-            <img src="${data.fromAvatar || DEFAULT_AVATAR(data.from)}" alt="" />
-          </div>
-          <div style="flex:1;min-width:0">
-            <div class="name">${escapeHtml(data.fromDisplayName || "Без имени")}</div>
-            <div class="status">@${escapeHtml(data.fromUsername || "—")} · хочет добавить</div>
-          </div>
-          <div class="actions">
-            <button class="btn-accept" data-id="${d.id}">✓</button>
-            <button class="btn-decline" data-id="${d.id}">✕</button>
-          </div>`;
-        item.querySelector(".btn-accept").onclick = () => acceptFriendRequest(d.id);
-        item.querySelector(".btn-decline").onclick = () => declineFriendRequest(d.id);
-        list.appendChild(item);
-      });
-    },
-    (err) => logErr("subscribeRequests", err)
+  let lastCount = -1;
+  const q = query(
+    collection(db, "friend_requests"),
+    where("to", "==", currentUser.uid),
+    where("status", "==", "pending")
   );
+  unsubscribeRequests = onSnapshot(q, (snap) => {
+    const list = $("requestsList");
+    const section = $("requestsSection");
+    const badge = $("reqBadge");
+    list.innerHTML = "";
+    const count = snap.size;
+    badge.textContent = count;
+    badge.classList.toggle("visible", count > 0);
+    if (lastCount >= 0 && count > lastCount) {
+      playSound("notify");
+      vibrate([100, 50, 100]);
+    }
+    lastCount = count;
+    if (!count) { section.style.display = "none"; return; }
+    section.style.display = "block";
+    snap.forEach(d => {
+      const data = d.data();
+      const item = document.createElement("div");
+      item.className = "friend-item";
+      item.innerHTML = `
+        <div class="friend-avatar-wrap">
+          <img src="${escapeHtml(data.fromAvatar || DEFAULT_AVATAR(data.from))}" alt="" />
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="name">${escapeHtml(data.fromDisplayName || "Без имени")}</div>
+          <div class="status">@${escapeHtml(data.fromUsername || "—")} · хочет добавить</div>
+        </div>
+        <div class="actions">
+          <button class="btn-accept" data-id="${d.id}">✓</button>
+          <button class="btn-decline" data-id="${d.id}">✕</button>
+        </div>`;
+      item.querySelector(".btn-accept").onclick = (e) => { e.stopPropagation(); acceptFriendRequest(d.id); };
+      item.querySelector(".btn-decline").onclick = (e) => { e.stopPropagation(); declineFriendRequest(d.id); };
+      list.appendChild(item);
+    });
+  }, (err) => logErr("subscribeRequests", err));
 }
 
-async function acceptFriendRequest(reqId) {
+async function acceptFriendRequest(reqId, isMutual = false) {
   try {
     const reqSnap = await getDoc(doc(db, "friend_requests", reqId));
     if (!reqSnap.exists()) return;
     const req = reqSnap.data();
     if (req.status !== "pending") return;
-    await updateDoc(doc(db, "friend_requests", reqId), { status: "accepted", acceptedAt: serverTimestamp() });
-    await updateDoc(doc(db, "users", req.from), { friends: arrayUnion(req.to) });
-    await updateDoc(doc(db, "users", req.to), { friends: arrayUnion(req.from) });
-    if (req.to === currentUser.uid) {
-      currentUserData.friends = [...(currentUserData.friends || []), req.from];
-      subscribeToFriends();
-    }
+
+    const myUid = currentUser.uid;
+    const otherUid = isMutual
+      ? (req.from === myUid ? req.to : req.from)
+      : (req.to === myUid ? req.from : req.to);
+
+    await updateDoc(doc(db, "friend_requests", reqId), {
+      status: "accepted",
+      acceptedAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, "users", otherUid), {
+      friends: arrayUnion(myUid),
+      updatedAt: Date.now()
+    });
+    await updateDoc(doc(db, "users", myUid), {
+      friends: arrayUnion(otherUid),
+      updatedAt: Date.now()
+    });
+
+    currentUserData.friends = [...new Set([...(currentUserData.friends || []), otherUid])];
+    subscribeToFriends();
+
     showToast("✓ Заявка принята");
     playSound("success");
     vibrate([80, 40, 80]);
-  } catch (e) { logErr("acceptRequest", e); showToast(humanErr(e, "Ошибка")); }
+  } catch (e) {
+    logErr("acceptRequest", e);
+    showToast(humanErr(e, "Ошибка"));
+  }
 }
 async function declineFriendRequest(reqId) {
   try {
-    await updateDoc(doc(db, "friend_requests", reqId), { status: "declined", declinedAt: serverTimestamp() });
+    await updateDoc(doc(db, "friend_requests", reqId), {
+      status: "declined",
+      declinedAt: serverTimestamp()
+    });
     showToast("Заявка отклонена");
     playSound("error");
   } catch (e) { logErr("declineRequest", e); }
@@ -1175,15 +1353,16 @@ function subscribeToFriends() {
   friendsLayer.clearLayers();
   $("friendsList").innerHTML = "";
   const friends = currentUserData.friends || [];
-  if (!friends.length) { $("friendsList").innerHTML = `<div class="empty-note">Пока нет друзей<br>Добавьте по логину</div>`; return; }
+  if (!friends.length) {
+    $("friendsList").innerHTML = `<div class="empty-note">Пока нет друзей<br>Добавьте по логину</div>`;
+    return;
+  }
   const chunks = [];
   for (let i = 0; i < friends.length; i += 10) chunks.push(friends.slice(i, i + 10));
   const unsubs = chunks.map(chunk => {
     const q = query(collection(db, "users"), where("__name__", "in", chunk));
-    return onSnapshot(q,
-      (snap) => snap.forEach(d => renderFriend(d.id, d.data())),
-      (err) => logErr("subscribeFriends", err)
-    );
+    return onSnapshot(q, (snap) => snap.forEach(d => renderFriend(d.id, d.data())),
+      (err) => logErr("subscribeFriends", err));
   });
   unsubscribeFriends = () => unsubs.forEach(u => u());
 }
@@ -1191,6 +1370,7 @@ function subscribeToFriends() {
 function renderFriend(uid, data) {
   const showLocation = data.shareLocation !== false && data.location;
   const online = getOnlineStatus(data.lastSeen);
+
   let item = document.getElementById("friend_" + uid);
   if (!item) {
     item = document.createElement("div");
@@ -1198,41 +1378,48 @@ function renderFriend(uid, data) {
     item.id = "friend_" + uid;
     item.innerHTML = `
       <div class="friend-avatar-wrap">
-        <img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" />
+        <img src="${escapeHtml(data.avatar || DEFAULT_AVATAR(uid))}" alt="" />
         <div class="friend-dot" id="dot_${uid}" style="background:${online.color};color:${online.color}"></div>
       </div>
       <div style="flex:1;min-width:0">
         <div class="name">${escapeHtml(data.displayName || "Без имени")}</div>
         <div class="status" id="status_${uid}"></div>
       </div>`;
-    item.onclick = () => {
-      if (showLocation) {
-        if (window.innerWidth <= 768) {
-          $("panel").classList.remove("open");
-          document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === "map"));
-        }
-        map.setView([data.location.lat, data.location.lng], 16);
-        askStartRoute(data.location.lat, data.location.lng, `${data.displayName || "Друг"} (@${data.username || ""})`);
-      }
-    };
     $("friendsList").appendChild(item);
   } else {
-    item.querySelector("img").src = data.avatar || DEFAULT_AVATAR(uid);
-    item.querySelector(".name").textContent = data.displayName || "Без имени";
+    const img = item.querySelector("img");
+    if (img) img.src = data.avatar || DEFAULT_AVATAR(uid);
+    const nameEl = item.querySelector(".name");
+    if (nameEl) nameEl.textContent = data.displayName || "Без имени";
     const dotEl = $("dot_" + uid);
     if (dotEl) { dotEl.style.background = online.color; dotEl.style.color = online.color; }
   }
+
+  // Всегда переустанавливаем onclick с актуальными data
+  item.onclick = () => {
+    if (!showLocation) return;
+    if (window.innerWidth <= 768) {
+      $("panel").classList.remove("open");
+      document.querySelectorAll(".nav-btn").forEach(b =>
+        b.classList.toggle("active", b.dataset.nav === "map"));
+    }
+    map.setView([data.location.lat, data.location.lng], 16);
+    askStartRoute(data.location.lat, data.location.lng,
+      `${data.displayName || "Друг"} (@${data.username || ""})`);
+  };
+
   const st = $("status_" + uid);
   if (st) {
     st.innerHTML = `<span style="color:${online.color}">${online.dot} ${online.text}</span> · @${escapeHtml(data.username || "—")} · ${showLocation ? "на карте" : "скрыт"}`;
     st.className = "status" + (online.cls ? " " + online.cls : "");
   }
+
   if (showLocation) {
     const icon = L.divIcon({
       html: `<div class="friend-marker ${online.cls === "online" ? "friend-online" : ""}">
                <div class="ring"></div>
                <div class="inner">
-                 <img src="${data.avatar || DEFAULT_AVATAR(uid)}" alt="" />
+                 <img src="${escapeHtml(data.avatar || DEFAULT_AVATAR(uid))}" alt="" />
                  <div class="online-dot" style="background:${online.color};color:${online.color}"></div>
                </div>
              </div>`,
@@ -1241,6 +1428,9 @@ function renderFriend(uid, data) {
     if (friendsMarkers[uid]) {
       friendsMarkers[uid].setLatLng([data.location.lat, data.location.lng]);
       friendsMarkers[uid].setIcon(icon);
+      friendsMarkers[uid].setPopupContent(
+        `<b>${escapeHtml(data.displayName || "Друг")}</b><br>@${escapeHtml(data.username || "")}<br>${online.dot} ${online.text}`
+      );
     } else {
       friendsMarkers[uid] = L.marker([data.location.lat, data.location.lng], { icon })
         .bindPopup(`<b>${escapeHtml(data.displayName || "Друг")}</b><br>@${escapeHtml(data.username || "")}<br>${online.dot} ${online.text}`)
@@ -1271,7 +1461,10 @@ function showConfirm(title, text, onYes) {
 }
 function askStartRoute(lat, lng, addressName) {
   showConfirm("Начать маршрут?", addressName, () => {
-    if (!lastMeLocation) { showToast("Сначала определите своё местоположение"); return; }
+    if (!lastMeLocation) {
+      showToast("Сначала определите своё местоположение");
+      return;
+    }
     startRoute(lastMeLocation.lat, lastMeLocation.lng, lat, lng);
   });
 }
@@ -1282,16 +1475,34 @@ function startRoute(fromLat, fromLng, toLat, toLng) {
   if (!map) return;
   routingControl = L.Routing.control({
     waypoints: [L.latLng(fromLat, fromLng), L.latLng(toLat, toLng)],
-    router: L.Routing.osrmv1({ serviceUrl: "https://router.project-osrm.org/route/v1", profile: "driving" }),
-    lineOptions: { styles: [{ color: "#6ea8ff", opacity: 0.9, weight: 6 }, { color: "#9b7bff", opacity: 0.45, weight: 11 }], extendToWaypoints: true, missingRouteTolerance: 10 },
-    show: false, addWaypoints: false, routeWhileDragging: false, fitSelectedRoutes: true, showAlternatives: false,
+    router: L.Routing.osrmv1({ serviceUrl: "https://router.project-osrm.org/route/v1" }),
+    lineOptions: {
+      styles: [
+        { color: "#6ea8ff", opacity: 0.9, weight: 6 },
+        { color: "#9b7bff", opacity: 0.45, weight: 11 }
+      ],
+      extendToWaypoints: true, missingRouteTolerance: 10
+    },
+    show: false, addWaypoints: false, routeWhileDragging: false,
+    fitSelectedRoutes: true, showAlternatives: false,
     createMarker: (i, wp) => {
-      if (i === 0) return L.marker(wp.latLng, { icon: L.divIcon({ html: `<div class="me-marker"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] }) });
-      return L.marker(wp.latLng, { icon: L.divIcon({ html: `<div style="width:28px;height:28px;border-radius:50%;background:var(--grad-accent);border:3px solid #fff;box-shadow:0 4px 14px rgba(110,168,255,.6)"></div>`, className: "marker-pop", iconSize: [28, 28], iconAnchor: [14, 14] }) });
+      if (i === 0) return L.marker(wp.latLng, {
+        icon: L.divIcon({ html: `<div class="me-marker"></div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] })
+      });
+      return L.marker(wp.latLng, {
+        icon: L.divIcon({
+          html: `<div style="width:28px;height:28px;border-radius:50%;background:var(--grad-accent);border:3px solid #fff;box-shadow:0 4px 14px rgba(110,168,255,.6)"></div>`,
+          className: "marker-pop", iconSize: [28, 28], iconAnchor: [14, 14]
+        })
+      });
     }
   }).addTo(map);
 
-  routingControl.on("routingerror", (e) => { console.error("[MMaps] routing error:", e); showToast("Не удалось построить маршрут"); playSound("error"); });
+  routingControl.on("routingerror", (e) => {
+    console.error("[MMaps] routing error:", e);
+    showToast("Не удалось построить маршрут");
+    playSound("error");
+  });
   routingControl.on("routesfound", (e) => {
     const route = e.routes[0];
     if (!route) return;
@@ -1345,7 +1556,9 @@ function toggleVoice() {
   $("routeVoiceBtn").classList.toggle("on", voiceEnabled);
   $("routeVoiceBtn").textContent = voiceEnabled ? "🔊" : "🔇";
   if (!voiceEnabled) stopSpeak();
-  else if (currentRouteSteps[currentStepIndex] || currentRouteSteps[0]) speakInstruction(currentRouteSteps[currentStepIndex] || currentRouteSteps[0]);
+  else if (currentRouteSteps[currentStepIndex] || currentRouteSteps[0]) {
+    speakInstruction(currentRouteSteps[currentStepIndex] || currentRouteSteps[0]);
+  }
 }
 function speakInstruction(step) {
   if (!voiceEnabled || !step) return;
@@ -1357,7 +1570,16 @@ function speakInstruction(step) {
   utter.lang = "ru-RU"; utter.rate = 1.05; utter.pitch = 1.0;
   speechSynthesis.speak(utter);
 }
-function stopSpeak() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+function stopSpeak() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+function stopVoice() {
+  voiceEnabled = false;
+  $("routeVoiceBtn")?.classList.remove("on");
+  const btn = $("routeVoiceBtn");
+  if (btn) btn.textContent = "🔇";
+  stopSpeak();
+}
 
 /* ========== СЛЕДОВАНИЕ ========== */
 function toggleFollow() {
@@ -1371,8 +1593,9 @@ function toggleFollow() {
 }
 function stopFollow() {
   followActive = false;
-  $("routeFollowBtn").classList.remove("on");
-  $("routeFollowBtn").textContent = "▶";
+  $("routeFollowBtn")?.classList.remove("on");
+  const btn = $("routeFollowBtn");
+  if (btn) btn.textContent = "▶";
 }
 function checkRouteProgress(lat, lng) {
   if (!currentRoute || !currentRouteSteps.length) return;
@@ -1393,7 +1616,6 @@ function checkRouteProgress(lat, lng) {
     const cur = $("step_" + currentStepIndex);
     cur?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     speakInstruction(currentRouteSteps[currentStepIndex]);
-    // Прибытие
     if (newStepIndex === currentRouteSteps.length - 1) {
       playSound("arrive");
       vibrate([200, 100, 200]);
@@ -1435,44 +1657,58 @@ function haversine(lat1, lng1, lat2, lng2) {
 
 /* ========== ПОГОДА (Open-Meteo) ========== */
 async function loadRouteWeather(route) {
+  stopWeather();
   const box = $("routeWeather");
   if (!box || !route?.coordinates?.length) return;
   const start = route.coordinates[0];
   const end = route.coordinates[route.coordinates.length - 1];
   const mid = route.coordinates[Math.floor(route.coordinates.length / 2)];
-  const points = [{ label: "🚦 Старт", p: start }, { label: "🛣 Середина", p: mid }, { label: "🏁 Финиш", p: end }];
+  const points = [
+    { label: "🚦 Старт", p: start },
+    { label: "🛣 Середина", p: mid },
+    { label: "🏁 Финиш", p: end }
+  ];
   box.innerHTML = `<div class="weather-title">Погода на маршруте</div><div style="font-size:11px;color:var(--text-mute)">Загрузка...</div>`;
   box.style.display = "block";
-  try {
-    const results = [];
-    for (const pt of points) {
-      try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${pt.p.lat}&longitude=${pt.p.lng}&current=temperature_2m,weather_code,wind_speed_10m&hourly=precipitation_probability&forecast_days=1&timezone=auto`;
-        const res = await fetch(url);
-        if (!res.ok) continue;
-        const data = await res.json();
-        results.push({
-          label: pt.label,
-          temp: data.current?.temperature_2m,
-          code: data.current?.weather_code,
-          wind: data.current?.wind_speed_10m,
-          precip: data.hourly?.precipitation_probability?.slice(0, 6) || []
-        });
-      } catch (e) { console.warn("[MMaps] weather point error:", e); }
+
+  const fetchWeather = async () => {
+    try {
+      const results = [];
+      for (const pt of points) {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${pt.p.lat}&longitude=${pt.p.lng}&current=temperature_2m,weather_code,wind_speed_10m&hourly=precipitation_probability&forecast_days=1&timezone=auto`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          results.push({
+            label: pt.label,
+            temp: data.current?.temperature_2m,
+            code: data.current?.weather_code,
+            wind: data.current?.wind_speed_10m,
+            precip: data.hourly?.precipitation_probability?.slice(0, 6) || []
+          });
+        } catch (e) { console.warn("[MMaps] weather point error:", e); }
+      }
+      if (!results.length) { box.style.display = "none"; return; }
+      const rows = results.map(r => {
+        const icon = weatherIcon(r.code);
+        const temp = r.temp != null ? `${Math.round(r.temp)}°C` : "—";
+        const wind = r.wind != null ? `💨 ${Math.round(r.wind)} м/с` : "";
+        const rain = r.precip?.length ? `☔ ${Math.max(...r.precip.slice(0, 4))}%` : "";
+        return `<div class="weather-item"><b>${r.label}:</b> ${icon} ${temp} ${wind} ${rain}</div>`;
+      }).join("");
+      box.innerHTML = `<div class="weather-title">Погода на маршруте</div><div class="weather-row">${rows}</div>`;
+    } catch (e) {
+      console.warn("[MMaps] weather error:", e);
+      box.style.display = "none";
     }
-    if (!results.length) { box.style.display = "none"; return; }
-    const rows = results.map(r => {
-      const icon = weatherIcon(r.code);
-      const temp = r.temp != null ? `${Math.round(r.temp)}°C` : "—";
-      const wind = r.wind != null ? `💨 ${Math.round(r.wind)} м/с` : "";
-      const rain = r.precip?.length ? `☔ ${Math.max(...r.precip.slice(0, 4))}%` : "";
-      return `<div class="weather-item"><b>${r.label}:</b> ${icon} ${temp} ${wind} ${rain}</div>`;
-    }).join("");
-    box.innerHTML = `<div class="weather-title">Погода на маршруте</div><div class="weather-row">${rows}</div>`;
-  } catch (e) {
-    console.warn("[MMaps] weather error:", e);
-    box.style.display = "none";
-  }
+  };
+
+  await fetchWeather();
+  weatherTimer = setInterval(() => {
+    if (!currentRoute) { stopWeather(); return; }
+    fetchWeather();
+  }, 5 * 60 * 1000);
 }
 function weatherIcon(code) {
   if (code == null) return "🌡";
@@ -1498,24 +1734,39 @@ async function loadRoutePOI(route) {
   const coords = route.coordinates;
   if (!coords?.length) return;
   const lats = coords.map(c => c.lat), lngs = coords.map(c => c.lng);
-  const bbox = `${Math.min(...lats)},${Math.min(...lngs)},${Math.max(...lats)},${Math.max(...lngs)}`;
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  if ((maxLat - minLat) > 1.5 || (maxLng - minLng) > 1.5) {
+    console.warn("[MMaps] POI bbox too large, skipping");
+    return;
+  }
+  const bbox = `${minLat},${minLng},${maxLat},${maxLng}`;
   const query = `[out:json][timeout:25];(node["highway"="traffic_signals"](${bbox});node["highway"="speed_camera"](${bbox});node["enforcement"="speed_camera"](${bbox}););out body;`;
   try {
     const res = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST", body: "data=" + encodeURIComponent(query),
+      method: "POST",
+      body: "data=" + encodeURIComponent(query),
       headers: { "Content-Type": "application/x-www-form-urlencoded" }
     });
     const data = await res.json();
-    data.elements.forEach(el => {
+    (data.elements || []).forEach(el => {
       const isCamera = el.tags?.enforcement === "speed_camera" || el.tags?.highway === "speed_camera";
-      const icon = L.divIcon({ html: `<div class="poi-marker ${isCamera ? "poi-camera" : "poi-signal"}">${isCamera ? "📷" : "🚦"}</div>`, className: "", iconSize: [22, 22], iconAnchor: [11, 11] });
-      L.marker([el.lat, el.lon], { icon }).bindPopup(isCamera ? "📷 Камера" : "🚦 Светофор").addTo(routePOILayer);
+      const icon = L.divIcon({
+        html: `<div class="poi-marker ${isCamera ? "poi-camera" : "poi-signal"}">${isCamera ? "📷" : "🚦"}</div>`,
+        className: "", iconSize: [22, 22], iconAnchor: [11, 11]
+      });
+      L.marker([el.lat, el.lon], { icon })
+        .bindPopup(isCamera ? "📷 Камера" : "🚦 Светофор")
+        .addTo(routePOILayer);
     });
   } catch (e) { console.warn("[MMaps] Overpass error:", e); }
 }
 
 function stopRoute() {
-  if (routingControl) { map.removeControl(routingControl); routingControl = null; }
+  if (routingControl) {
+    try { map.removeControl(routingControl); } catch (e) { /* ignore */ }
+    routingControl = null;
+  }
   if (routePOILayer) { map.removeLayer(routePOILayer); routePOILayer = null; }
   stopFollow(); stopSpeak(); stopWeather();
   currentRoute = null; currentRouteSteps = []; currentStepIndex = -1;
@@ -1533,22 +1784,27 @@ async function handleAvatarChange(e) {
   avatarUploading = true; setAvatarUploading(true);
   try {
     const dataUrl = await resizeImage(file, AVATAR_SIZE, 0.8);
-    await updateDoc(doc(db, "users", currentUser.uid), { avatar: dataUrl });
+    await updateDoc(doc(db, "users", currentUser.uid), { avatar: dataUrl, updatedAt: Date.now() });
     currentUserData.avatar = dataUrl;
     $("myAvatar").src = dataUrl;
     $("avatarDeleteBtn").style.display = "flex";
     showToast("✓ Аватар обновлён");
     playSound("success");
-  } catch (err) { logErr("avatar", err); showToast(humanErr(err, "Не удалось сохранить")); }
-  finally { avatarUploading = false; setAvatarUploading(false); }
+  } catch (err) {
+    logErr("avatar", err);
+    showToast(humanErr(err, "Не удалось сохранить"));
+  } finally {
+    avatarUploading = false; setAvatarUploading(false);
+  }
 }
 async function handleAvatarDelete() {
   if (avatarUploading || !auth.currentUser) return;
   const def = DEFAULT_AVATAR(currentUserData.username || currentUser.uid);
   avatarUploading = true; setAvatarUploading(true);
   try {
-    await updateDoc(doc(db, "users", currentUser.uid), { avatar: def });
-    currentUserData.avatar = def; $("myAvatar").src = def;
+    await updateDoc(doc(db, "users", currentUser.uid), { avatar: def, updatedAt: Date.now() });
+    currentUserData.avatar = def;
+    $("myAvatar").src = def;
     $("avatarDeleteBtn").style.display = "none";
     showToast("Аватар удалён");
   } catch (err) { logErr("avatarDelete", err); }
@@ -1556,7 +1812,8 @@ async function handleAvatarDelete() {
 }
 function setAvatarUploading(v) {
   $("avatarWrap").classList.toggle("uploading", v);
-  $("avatarPickBtn").disabled = v; $("avatarDeleteBtn").disabled = v;
+  $("avatarPickBtn").disabled = v;
+  $("avatarDeleteBtn").disabled = v;
 }
 function resizeImage(file, size, quality = 0.8) {
   return new Promise((resolve, reject) => {
@@ -1579,7 +1836,7 @@ function resizeImage(file, size, quality = 0.8) {
   });
 }
 
-/* ========== ОФЛАЙН-КАРТА (исправлено) ========== */
+/* ========== ОФЛАЙН-КАРТА ========== */
 async function swGetReady() {
   if (swReady) return swReady;
   if (!("serviceWorker" in navigator)) return null;
@@ -1594,26 +1851,23 @@ async function swGetReady() {
     return null;
   }
 }
-
 async function swGetController() {
   if (swController) return swController;
   const reg = await swGetReady();
   if (!reg) return null;
-  if (reg.active) { swController = reg.active; return swController; }
+  const worker = reg.active || reg.waiting || reg.installing;
+  if (worker) { swController = worker; return worker; }
   return null;
 }
-
 async function sendToSW(message) {
   const ctrl = await swGetController();
   if (!ctrl) return false;
   try { ctrl.postMessage(message); return true; }
   catch (e) { console.warn("[MMaps] SW postMessage failed:", e); swController = null; return false; }
 }
-
 async function ensureSwReadyWithUI() {
   const ctrl = await swGetController();
   if (ctrl) return true;
-  // Пробуем ещё раз через 500 мс
   await new Promise(r => setTimeout(r, 500));
   const ctrl2 = await swGetController();
   return !!ctrl2;
@@ -1632,7 +1886,10 @@ async function downloadCurrentArea() {
   const radiusM = 1500;
   const center = map.getCenter();
   const tiles = computeTileList(center.lat, center.lng, radiusM, zoom);
-  if (tiles.length > 600) { showToast("Слишком большой район — уменьшите масштаб"); return; }
+  if (tiles.length > MAX_TILES_PER_DOWNLOAD) {
+    showToast("Слишком большой район — уменьшите масштаб");
+    return;
+  }
   tileCacheJob = Date.now().toString();
   $("offlineInfo").textContent = `Скачивание: 0 / ${tiles.length}`;
   const sent = await sendToSW({
@@ -1644,13 +1901,14 @@ async function downloadCurrentArea() {
     showToast("Service Worker не отвечает");
   }
 }
-
 function computeTileList(lat, lng, radiusM, z) {
   const tiles = [];
   const tileSizeM = 40075016 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
   const n = Math.ceil(radiusM / tileSizeM) + 1;
   const c = latLngToTile(lat, lng, z);
-  for (let dx = -n; dx <= n; dx++) for (let dy = -n; dy <= n; dy++) tiles.push({ z, x: c.x + dx, y: c.y + dy });
+  for (let dx = -n; dx <= n; dx++) for (let dy = -n; dy <= n; dy++) {
+    tiles.push({ z, x: c.x + dx, y: c.y + dy });
+  }
   return tiles;
 }
 function latLngToTile(lat, lng, z) {
@@ -1668,13 +1926,16 @@ async function refreshOfflineInfo() {
   const ok = await sendToSW({ type: "COUNT_TILES" });
   if (!ok) {
     $("offlineInfo").textContent = "SW не готов — повторим...";
-    setTimeout(() => { if (!$("offlineInfo").textContent.includes("кэше")) refreshOfflineInfo(); }, 2000);
+    setTimeout(() => {
+      if (!$("offlineInfo").textContent.includes("кэше")) refreshOfflineInfo();
+    }, 2000);
   }
 }
 
 /* ========== НАВИГАЦИЯ ========== */
 function handleNav(nav) {
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
+  document.querySelectorAll(".nav-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.nav === nav));
   if (nav === "map") $("panel").classList.remove("open");
   else if (nav === "friends") {
     $("panel").classList.add("open");
@@ -1689,24 +1950,49 @@ document.addEventListener("click", (e) => {
   const panel = $("panel");
   if (panel.classList.contains("open") && !e.target.closest("#panel") && !e.target.closest("#menuBtn")) {
     panel.classList.remove("open");
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === "map"));
+    document.querySelectorAll(".nav-btn").forEach(b =>
+      b.classList.toggle("active", b.dataset.nav === "map"));
   }
 });
 function setupSheetSwipe() {
   const panel = $("panel"), handle = panel.querySelector(".sheet-handle");
   let startY = 0, currentY = 0, dragging = false;
-  const onStart = (y) => { if (window.innerWidth > 768) return; startY = y; dragging = true; panel.style.transition = "none"; };
-  const onMove = (y) => { if (!dragging) return; currentY = y; panel.style.transform = `translateY(${Math.max(0, currentY - startY)}px)`; };
+  const onStart = (y) => {
+    if (window.innerWidth > 768) return;
+    startY = y; dragging = true; panel.style.transition = "none";
+  };
+  const onMove = (y) => {
+    if (!dragging) return;
+    currentY = y;
+    panel.style.transform = `translateY(${Math.max(0, currentY - startY)}px)`;
+  };
   const onEnd = () => {
-    if (!dragging) return; dragging = false; panel.style.transition = "";
-    if (currentY - startY > 120) { panel.classList.remove("open"); document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === "map")); }
+    if (!dragging) return;
+    dragging = false; panel.style.transition = "";
+    if (currentY - startY > 120) {
+      panel.classList.remove("open");
+      document.querySelectorAll(".nav-btn").forEach(b =>
+        b.classList.toggle("active", b.dataset.nav === "map"));
+    }
     panel.style.transform = "";
   };
-  handle?.addEventListener("touchstart", (e) => { e.preventDefault(); onStart(e.touches[0].clientY); }, { passive: false });
+  handle?.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onStart(e.touches[0].clientY);
+  }, { passive: false });
   handle?.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
   handle?.addEventListener("touchend", onEnd);
-  panel.addEventListener("touchstart", (e) => { if (window.innerWidth > 768) return; if (panel.scrollTop === 0) onStart(e.touches[0].clientY); }, { passive: true });
-  panel.addEventListener("touchmove", (e) => { if (dragging) { const d = e.touches[0].clientY - startY; if (d > 10) panel.style.transform = `translateY(${Math.max(0, d)}px)`; } }, { passive: true });
+  panel.addEventListener("touchstart", (e) => {
+    if (window.innerWidth > 768) return;
+    if (panel.scrollTop === 0) onStart(e.touches[0].clientY);
+  }, { passive: true });
+  panel.addEventListener("touchmove", (e) => {
+    if (dragging) {
+      const d = e.touches[0].clientY - startY;
+      if (d > 10) panel.style.transform = `translateY(${Math.max(0, d)}px)`;
+    }
+  }, { passive: true });
   panel.addEventListener("touchend", onEnd);
 }
 </script>
